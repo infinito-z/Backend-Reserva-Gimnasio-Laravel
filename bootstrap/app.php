@@ -7,6 +7,7 @@ use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -23,4 +24,6 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(fn (): bool => true);
         $exceptions->render(fn (ValidationException $e) => ValidationErrorResponse::from($e));
+        // El mensaje por defecto expone el nombre interno del modelo.
+        $exceptions->render(fn (NotFoundHttpException $e) => response()->json(['message' => 'Recurso no encontrado'], 404));
     })->create();

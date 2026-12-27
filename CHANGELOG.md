@@ -11,3 +11,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Errores de validación y de negocio con el formato que espera el frontend.
 - Pint, PHPStan, Pest y CI para PHP 8.3 y 8.5.
 - Modelo de espacios, con los tres espacios iniciales del sistema anterior.
+- Endpoints para listar, consultar, crear y desactivar espacios.
