@@ -5,7 +5,9 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\CreateSpace;
+use App\Actions\FindAvailableSpaces;
 use App\Enums\SpaceType;
+use App\Http\Requests\AvailableSpacesRequest;
 use App\Http\Requests\StoreSpaceRequest;
 use App\Http\Resources\SpaceResource;
 use App\Models\Space;
@@ -18,6 +20,13 @@ class SpaceController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return SpaceResource::collection(Space::active()->orderBy('name')->get());
+    }
+
+    public function available(AvailableSpacesRequest $request, FindAvailableSpaces $findAvailableSpaces): AnonymousResourceCollection
+    {
+        return SpaceResource::collection(
+            $findAvailableSpaces->handle($request->startsAt(), $request->endsAt(), $request->type()),
+        );
     }
 
     public function store(StoreSpaceRequest $request, CreateSpace $createSpace): JsonResponse

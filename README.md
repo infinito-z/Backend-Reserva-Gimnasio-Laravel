@@ -5,7 +5,7 @@ API REST para gestionar los espacios y las reservas de un gimnasio. Reemplaza al
 ## Estado
 
 - [x] Base del proyecto, `/health`, CORS y CI
-- [ ] Espacios
+- [x] Espacios
 - [ ] Reservas
 - [ ] Autenticación
 
@@ -37,6 +37,17 @@ VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
 Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALLOWED_ORIGINS`.
+
+## Endpoints
+
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET | `/health` | Estado de la API |
+| GET | `/api/spaces` | Listar espacios activos |
+| GET | `/api/spaces/{id}` | Consultar un espacio |
+| GET | `/api/spaces/available?startDateTime=...&endDateTime=...&type=...` | Espacios libres en un período; `type` es opcional |
+| POST | `/api/spaces` | Crear un espacio |
+| DELETE | `/api/spaces/{id}` | Desactivar un espacio |
 
 ## Comandos
 

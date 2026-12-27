@@ -13,3 +13,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Modelo de espacios, con los tres espacios iniciales del sistema anterior.
 - Endpoints para listar, consultar, crear y desactivar espacios.
 - Modelo de reservas y detección de cruces de horario.
+- Consulta de espacios disponibles por período y tipo, resuelta en una sola consulta SQL.
