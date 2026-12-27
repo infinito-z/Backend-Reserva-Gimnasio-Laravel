@@ -1,0 +1,644 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "API Reserva Gimnasio",
+    "version": "0.1.0",
+    "description": "Espacios y reservas de un gimnasio. Las fechas se devuelven en UTC. La API todavía no tiene autenticación."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [],
+  "tags": [
+    {
+      "name": "Espacios"
+    },
+    {
+      "name": "Reservas"
+    },
+    {
+      "name": "Estado"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "Estado"
+        ],
+        "operationId": "getHealth",
+        "summary": "Estado de la API",
+        "responses": {
+          "200": {
+            "description": "La API funciona",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "status",
+                    "timestamp"
+                  ],
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "const": "healthy"
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/spaces": {
+      "get": {
+        "tags": [
+          "Espacios"
+        ],
+        "operationId": "listSpaces",
+        "summary": "Listar espacios activos",
+        "responses": {
+          "200": {
+            "description": "Espacios ordenados por nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Space"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Espacios"
+        ],
+        "operationId": "createSpace",
+        "summary": "Crear un espacio",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewSpace"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Espacio creado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URL del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/spaces/available": {
+      "get": {
+        "tags": [
+          "Espacios"
+        ],
+        "operationId": "listAvailableSpaces",
+        "summary": "Espacios libres en un período",
+        "parameters": [
+          {
+            "name": "startDateTime",
+            "in": "query",
+            "required": true,
+            "description": "Inicio, en el futuro",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "endDateTime",
+            "in": "query",
+            "required": true,
+            "description": "Fin, posterior al inicio",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Tipo de espacio",
+            "schema": {
+              "$ref": "#/components/schemas/SpaceTypeId"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Espacios sin reservas vigentes en el período",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Space"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/spaces/{space}": {
+      "parameters": [
+        {
+          "name": "space",
+          "in": "path",
+          "required": true,
+          "description": "ID del espacio",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Espacios"
+        ],
+        "operationId": "getSpace",
+        "summary": "Consultar un espacio",
+        "responses": {
+          "200": {
+            "description": "Espacio, activo o no",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Space"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Espacios"
+        ],
+        "operationId": "deactivateSpace",
+        "summary": "Desactivar un espacio",
+        "description": "No lo borra: conserva sus reservas.",
+        "responses": {
+          "204": {
+            "description": "Espacio desactivado"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/bookings": {
+      "post": {
+        "tags": [
+          "Reservas"
+        ],
+        "operationId": "createBooking",
+        "summary": "Crear una reserva",
+        "description": "La reserva queda confirmada y ocupa todo el espacio. Dura entre 30 minutos y 8 horas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewBooking"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Reserva creada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "URL del recurso creado",
+                "schema": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          }
+        }
+      }
+    },
+    "/api/bookings/user/{userId}": {
+      "parameters": [
+        {
+          "name": "userId",
+          "in": "path",
+          "required": true,
+          "description": "ID del usuario",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "operationId": "listUserBookings",
+        "summary": "Reservas de un usuario",
+        "responses": {
+          "200": {
+            "description": "Reservas, de la más reciente a la más antigua",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/bookings/{booking}": {
+      "parameters": [
+        {
+          "name": "booking",
+          "in": "path",
+          "required": true,
+          "description": "ID de la reserva",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "operationId": "getBooking",
+        "summary": "Consultar una reserva",
+        "responses": {
+          "200": {
+            "description": "Reserva",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Booking"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Reservas"
+        ],
+        "operationId": "cancelBooking",
+        "summary": "Cancelar una reserva",
+        "description": "Libera el horario. No se puede cancelar una reserva completada o ya cancelada.",
+        "responses": {
+          "204": {
+            "description": "Reserva cancelada"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Space": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "capacity",
+          "type",
+          "isActive"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "capacity": {
+            "type": "integer"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "Desk",
+              "MeetingRoom",
+              "GymArea",
+              "TrainingZone",
+              "PrivateOffice",
+              "Locker"
+            ]
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "SpaceTypeId": {
+        "type": "integer",
+        "enum": [
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        "description": "1 Desk, 2 MeetingRoom, 3 GymArea, 4 TrainingZone, 5 PrivateOffice, 6 Locker"
+      },
+      "NewSpace": {
+        "type": "object",
+        "required": [
+          "name",
+          "capacity",
+          "type"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Único"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          },
+          "capacity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "type": {
+            "$ref": "#/components/schemas/SpaceTypeId"
+          }
+        },
+        "example": {
+          "name": "Sala A",
+          "description": "Con espejos",
+          "capacity": 10,
+          "type": 3
+        }
+      },
+      "Booking": {
+        "type": "object",
+        "required": [
+          "id",
+          "spaceId",
+          "spaceName",
+          "userId",
+          "startDateTime",
+          "endDateTime",
+          "status",
+          "notes",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spaceName": {
+            "type": "string"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "PENDING",
+              "CONFIRMED",
+              "IN_PROGRESS",
+              "COMPLETED",
+              "CANCELLED"
+            ]
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "NewBooking": {
+        "type": "object",
+        "required": [
+          "spaceId",
+          "userId",
+          "startDateTime",
+          "endDateTime"
+        ],
+        "properties": {
+          "spaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "notes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      },
+      "Message": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ValidationErrors": {
+        "type": "object",
+        "required": [
+          "errors"
+        ],
+        "properties": {
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "field",
+                "message"
+              ],
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "description": "Campo con la inicial en mayúscula"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Datos inválidos o regla de negocio incumplida",
+        "content": {
+          "application/json": {
+            "schema": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ValidationErrors"
+                },
+                {
+                  "$ref": "#/components/schemas/Message"
+                }
+              ]
+            },
+            "examples": {
+              "validacion": {
+                "value": {
+                  "errors": [
+                    {
+                      "field": "Name",
+                      "message": "El nombre del espacio es requerido"
+                    }
+                  ]
+                }
+              },
+              "negocio": {
+                "value": {
+                  "message": "El espacio no está disponible en el período solicitado"
+                }
+              }
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "No existe",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "example": {
+              "message": "Recurso no encontrado"
+            }
+          }
+        }
+      }
+    }
+  }
+}

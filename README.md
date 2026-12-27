@@ -7,6 +7,7 @@ API REST para gestionar los espacios y las reservas de un gimnasio. Reemplaza al
 - [x] Base del proyecto, `/health`, CORS y CI
 - [x] Espacios
 - [x] Reservas
+- [x] Contrato verificado contra la API .NET
 - [ ] Autenticación
 
 > La API todavía no tiene autenticación. No la publiques en internet.
@@ -40,6 +41,8 @@ Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALL
 
 ## Endpoints
 
+Con la API en marcha, la documentación interactiva está en `http://localhost:8000/docs/index.html`. La especificación OpenAPI es [`public/docs/openapi.json`](public/docs/openapi.json).
+
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/health` | Estado de la API |
@@ -57,7 +60,7 @@ Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALL
 
 | Comando | Qué hace |
 |---|---|
-| `composer test` | Ejecuta las pruebas en la base `gimnasio_test` |
+| `composer test` | Ejecuta las pruebas en la base `gimnasio_test`; requiere MySQL en marcha |
 | `composer lint` | Revisa el formato con Pint |
 | `composer format` | Corrige el formato |
 | `composer analyse` | Análisis estático con PHPStan |

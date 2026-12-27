@@ -18,3 +18,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Protección contra doble reserva: las peticiones simultáneas sobre un mismo espacio se atienden de una en una.
 - Cancelación de reservas, que libera el horario.
 - Pruebas de contrato contra 36 respuestas grabadas de la API .NET.
+- Documentación OpenAPI con interfaz interactiva en `/docs/index.html`.
