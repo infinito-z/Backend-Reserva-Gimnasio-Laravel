@@ -9,6 +9,7 @@ use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
 use App\Models\Space;
 use Carbon\CarbonImmutable;
+use Illuminate\Support\Facades\DB;
 
 class CreateBooking
 {
@@ -19,20 +20,24 @@ class CreateBooking
         CarbonImmutable $endsAt,
         ?string $notes = null,
     ): Booking {
-        $space = Space::active()->find($spaceId);
+        return DB::transaction(function () use ($spaceId, $userId, $startsAt, $endsAt, $notes): Booking {
+            // El bloqueo pone en fila las reservas de un mismo espacio. Debe ser la primera consulta:
+            // así la búsqueda de cruces ya ve lo que confirmó la petición anterior.
+            $space = Space::active()->lockForUpdate()->find($spaceId);
 
-        if ($space === null || $space->bookings()->occupying($startsAt, $endsAt)->exists()) {
-            throw new BusinessRuleException('El espacio no está disponible en el período solicitado');
-        }
+            if ($space === null || $space->bookings()->occupying($startsAt, $endsAt)->exists()) {
+                throw new BusinessRuleException('El espacio no está disponible en el período solicitado');
+            }
 
-        $booking = $space->bookings()->create([
-            'user_id' => $userId,
-            'starts_at' => $startsAt,
-            'ends_at' => $endsAt,
-            'status' => BookingStatus::Confirmed,
-            'notes' => $notes,
-        ]);
+            $booking = $space->bookings()->create([
+                'user_id' => $userId,
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'status' => BookingStatus::Confirmed,
+                'notes' => $notes,
+            ]);
 
-        return $booking->setRelation('space', $space);
+            return $booking->setRelation('space', $space);
+        });
     }
 }
