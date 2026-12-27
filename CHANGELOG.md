@@ -17,3 +17,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Endpoints para crear una reserva, consultarla y listar las de un usuario.
 - Protección contra doble reserva: las peticiones simultáneas sobre un mismo espacio se atienden de una en una.
 - Cancelación de reservas, que libera el horario.
+- Pruebas de contrato contra 36 respuestas grabadas de la API .NET.

@@ -1,0 +1,552 @@
+[
+  {
+    "name": "lista de espacios vacía",
+    "method": "GET",
+    "path": "/api/Spaces",
+    "status": 200,
+    "response": []
+  },
+  {
+    "name": "crear espacio",
+    "method": "POST",
+    "path": "/api/Spaces",
+    "body": {
+      "name": "Sala Contrato",
+      "description": "Con espejos",
+      "capacity": 10,
+      "type": 3
+    },
+    "saveAs": "space",
+    "status": 201,
+    "response": {
+      "id": "{space}",
+      "name": "Sala Contrato",
+      "description": "Con espejos",
+      "capacity": 10,
+      "type": "GymArea",
+      "isActive": true
+    }
+  },
+  {
+    "name": "crear espacio con nombre repetido",
+    "method": "POST",
+    "path": "/api/Spaces",
+    "body": {
+      "name": "Sala Contrato",
+      "description": "Con espejos",
+      "capacity": 10,
+      "type": 3
+    },
+    "status": 400,
+    "response": {
+      "message": "Ya existe un espacio con ese nombre"
+    }
+  },
+  {
+    "name": "crear espacio con todos los datos inválidos",
+    "method": "POST",
+    "path": "/api/Spaces",
+    "body": {
+      "name": "",
+      "description": "Con espejos",
+      "capacity": 0,
+      "type": 99
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "Name",
+          "message": "El nombre del espacio es requerido"
+        },
+        {
+          "field": "Capacity",
+          "message": "La capacidad debe ser mayor a cero"
+        },
+        {
+          "field": "Type",
+          "message": "El tipo de espacio no es válido"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear espacio con textos largos y capacidad excesiva",
+    "method": "POST",
+    "path": "/api/Spaces",
+    "body": {
+      "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "capacity": 101,
+      "type": 3
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "Name",
+          "message": "El nombre no puede exceder 100 caracteres"
+        },
+        {
+          "field": "Description",
+          "message": "La descripción no puede exceder 500 caracteres"
+        },
+        {
+          "field": "Capacity",
+          "message": "La capacidad no puede exceder 100 personas"
+        }
+      ]
+    }
+  },
+  {
+    "name": "listar espacios",
+    "method": "GET",
+    "path": "/api/Spaces",
+    "status": 200,
+    "response": [
+      {
+        "id": "{space}",
+        "name": "Sala Contrato",
+        "description": "Con espejos",
+        "capacity": 10,
+        "type": "GymArea",
+        "isActive": true
+      }
+    ]
+  },
+  {
+    "name": "consultar espacio",
+    "method": "GET",
+    "path": "/api/Spaces/{space}",
+    "status": 200,
+    "response": {
+      "id": "{space}",
+      "name": "Sala Contrato",
+      "description": "Con espejos",
+      "capacity": 10,
+      "type": "GymArea",
+      "isActive": true
+    }
+  },
+  {
+    "name": "consultar espacio inexistente",
+    "method": "GET",
+    "path": "/api/Spaces/11111111-1111-4111-8111-111111111111",
+    "status": 404,
+    "response": {
+      "message": "Espacio 11111111-1111-4111-8111-111111111111 no encontrado"
+    }
+  },
+  {
+    "name": "espacio disponible",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2035-01-01T14:00:00.000Z&endDateTime=2035-01-01T15:00:00.000Z",
+    "status": 200,
+    "response": [
+      {
+        "id": "{space}",
+        "name": "Sala Contrato",
+        "description": "Con espejos",
+        "capacity": 10,
+        "type": "GymArea",
+        "isActive": true
+      }
+    ]
+  },
+  {
+    "name": "disponibilidad por tipo sin resultados",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2035-01-01T14:00:00.000Z&endDateTime=2035-01-01T15:00:00.000Z&type=6",
+    "status": 200,
+    "response": []
+  },
+  {
+    "name": "disponibilidad con período invertido",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2035-01-01T15:00:00.000Z&endDateTime=2035-01-01T14:00:00.000Z",
+    "status": 400,
+    "response": {
+      "message": "La fecha de inicio debe ser anterior a la fecha de fin"
+    }
+  },
+  {
+    "name": "disponibilidad en el pasado",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2020-01-01T14:00:00.000Z&endDateTime=2020-01-01T15:00:00.000Z",
+    "status": 400,
+    "response": {
+      "message": "La fecha de inicio debe ser en el futuro"
+    }
+  },
+  {
+    "name": "crear reserva",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00.000Z",
+      "endDateTime": "2035-01-01T15:00:00.000Z",
+      "notes": "Nota"
+    },
+    "saveAs": "booking",
+    "status": 201,
+    "response": {
+      "id": "{booking}",
+      "spaceId": "{space}",
+      "spaceName": "Sala Contrato",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00Z",
+      "endDateTime": "2035-01-01T15:00:00Z",
+      "status": "Confirmed",
+      "notes": "Nota",
+      "createdAt": "2026-12-27T03:00:32.4812599Z"
+    }
+  },
+  {
+    "name": "crear reserva cruzada",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:30:00.000Z",
+      "endDateTime": "2035-01-01T15:30:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "message": "El espacio no está disponible en el período solicitado (1/01/2035 14:30 - 1/01/2035 15:30)"
+    }
+  },
+  {
+    "name": "crear reserva contigua sin notas",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T15:00:00.000Z",
+      "endDateTime": "2035-01-01T16:00:00.000Z"
+    },
+    "saveAs": "second",
+    "status": 201,
+    "response": {
+      "id": "{second}",
+      "spaceId": "{space}",
+      "spaceName": "Sala Contrato",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T15:00:00Z",
+      "endDateTime": "2035-01-01T16:00:00Z",
+      "status": "Confirmed",
+      "notes": null,
+      "createdAt": "2026-12-27T03:00:32.5782938Z"
+    }
+  },
+  {
+    "name": "crear reserva en espacio inexistente",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "11111111-1111-4111-8111-111111111111",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00.000Z",
+      "endDateTime": "2035-01-01T15:00:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "message": "El espacio no está disponible en el período solicitado (1/01/2035 14:00 - 1/01/2035 15:00)"
+    }
+  },
+  {
+    "name": "crear reserva en el pasado",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2020-01-01T14:00:00.000Z",
+      "endDateTime": "2020-01-01T15:00:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "StartDateTime",
+          "message": "La fecha de inicio debe ser en el futuro"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear reserva con período invertido",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00.000Z",
+      "endDateTime": "2035-01-01T13:00:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "EndDateTime",
+          "message": "La fecha de fin debe ser posterior a la fecha de inicio"
+        },
+        {
+          "field": "",
+          "message": "La duración mínima de una reserva es de 30 minutos"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear reserva demasiado corta",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-02T14:00:00.000Z",
+      "endDateTime": "2035-01-02T14:10:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "",
+          "message": "La duración mínima de una reserva es de 30 minutos"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear reserva demasiado larga",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-02T08:00:00.000Z",
+      "endDateTime": "2035-01-02T17:00:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "",
+          "message": "La duración máxima de una reserva es de 8 horas"
+        }
+      ]
+    }
+  },
+  {
+    "name": "crear reserva con notas largas",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-02T14:00:00.000Z",
+      "endDateTime": "2035-01-02T15:00:00.000Z",
+      "notes": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "status": 400,
+    "response": {
+      "errors": [
+        {
+          "field": "Notes",
+          "message": "Las notas no pueden exceder 500 caracteres"
+        }
+      ]
+    }
+  },
+  {
+    "name": "espacio ocupado",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2035-01-01T14:00:00.000Z&endDateTime=2035-01-01T15:00:00.000Z",
+    "status": 200,
+    "response": []
+  },
+  {
+    "name": "consultar reserva",
+    "method": "GET",
+    "path": "/api/Bookings/{booking}",
+    "status": 200,
+    "response": {
+      "id": "{booking}",
+      "spaceId": "{space}",
+      "spaceName": "Sala Contrato",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00",
+      "endDateTime": "2035-01-01T15:00:00",
+      "status": "Confirmed",
+      "notes": "Nota",
+      "createdAt": "2026-12-27T03:00:32.4812599"
+    }
+  },
+  {
+    "name": "consultar reserva inexistente",
+    "method": "GET",
+    "path": "/api/Bookings/11111111-1111-4111-8111-111111111111",
+    "status": 404,
+    "response": {
+      "message": "Reserva 11111111-1111-4111-8111-111111111111 no encontrada"
+    }
+  },
+  {
+    "name": "listar reservas del usuario",
+    "method": "GET",
+    "path": "/api/Bookings/user/00000000-0000-0000-0000-000000000001",
+    "status": 200,
+    "response": [
+      {
+        "id": "{second}",
+        "spaceId": "{space}",
+        "spaceName": "Sala Contrato",
+        "userId": "00000000-0000-0000-0000-000000000001",
+        "startDateTime": "2035-01-01T15:00:00",
+        "endDateTime": "2035-01-01T16:00:00",
+        "status": "Confirmed",
+        "notes": null,
+        "createdAt": "2026-12-27T03:00:32.5782938"
+      },
+      {
+        "id": "{booking}",
+        "spaceId": "{space}",
+        "spaceName": "Sala Contrato",
+        "userId": "00000000-0000-0000-0000-000000000001",
+        "startDateTime": "2035-01-01T14:00:00",
+        "endDateTime": "2035-01-01T15:00:00",
+        "status": "Confirmed",
+        "notes": "Nota",
+        "createdAt": "2026-12-27T03:00:32.4812599"
+      }
+    ]
+  },
+  {
+    "name": "listar reservas de usuario sin reservas",
+    "method": "GET",
+    "path": "/api/Bookings/user/11111111-1111-4111-8111-111111111111",
+    "status": 200,
+    "response": []
+  },
+  {
+    "name": "cancelar reserva",
+    "method": "DELETE",
+    "path": "/api/Bookings/{booking}",
+    "status": 204,
+    "response": null
+  },
+  {
+    "name": "cancelar reserva ya cancelada",
+    "method": "DELETE",
+    "path": "/api/Bookings/{booking}",
+    "status": 400,
+    "response": {
+      "message": "No se puede cancelar una reserva completada o ya cancelada"
+    }
+  },
+  {
+    "name": "cancelar reserva inexistente",
+    "method": "DELETE",
+    "path": "/api/Bookings/11111111-1111-4111-8111-111111111111",
+    "status": 404,
+    "response": {
+      "message": "Reserva 11111111-1111-4111-8111-111111111111 no encontrada"
+    }
+  },
+  {
+    "name": "consultar reserva cancelada",
+    "method": "GET",
+    "path": "/api/Bookings/{booking}",
+    "status": 200,
+    "response": {
+      "id": "{booking}",
+      "spaceId": "{space}",
+      "spaceName": "Sala Contrato",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-01T14:00:00",
+      "endDateTime": "2035-01-01T15:00:00",
+      "status": "Cancelled",
+      "notes": "Nota",
+      "createdAt": "2026-12-27T03:00:32.4812599"
+    }
+  },
+  {
+    "name": "espacio liberado",
+    "method": "GET",
+    "path": "/api/Spaces/available?startDateTime=2035-01-01T14:00:00.000Z&endDateTime=2035-01-01T15:00:00.000Z",
+    "status": 200,
+    "response": [
+      {
+        "id": "{space}",
+        "name": "Sala Contrato",
+        "description": "Con espejos",
+        "capacity": 10,
+        "type": "GymArea",
+        "isActive": true
+      }
+    ]
+  },
+  {
+    "name": "desactivar espacio",
+    "method": "DELETE",
+    "path": "/api/Spaces/{space}",
+    "status": 204,
+    "response": null
+  },
+  {
+    "name": "desactivar espacio inexistente",
+    "method": "DELETE",
+    "path": "/api/Spaces/11111111-1111-4111-8111-111111111111",
+    "status": 404,
+    "response": {
+      "message": "Espacio 11111111-1111-4111-8111-111111111111 no encontrado"
+    }
+  },
+  {
+    "name": "consultar espacio desactivado",
+    "method": "GET",
+    "path": "/api/Spaces/{space}",
+    "status": 200,
+    "response": {
+      "id": "{space}",
+      "name": "Sala Contrato",
+      "description": "Con espejos",
+      "capacity": 10,
+      "type": "GymArea",
+      "isActive": false
+    }
+  },
+  {
+    "name": "listar sin espacios desactivados",
+    "method": "GET",
+    "path": "/api/Spaces",
+    "status": 200,
+    "response": []
+  },
+  {
+    "name": "crear reserva en espacio desactivado",
+    "method": "POST",
+    "path": "/api/Bookings",
+    "body": {
+      "spaceId": "{space}",
+      "userId": "00000000-0000-0000-0000-000000000001",
+      "startDateTime": "2035-01-03T14:00:00.000Z",
+      "endDateTime": "2035-01-03T15:00:00.000Z",
+      "notes": "Nota"
+    },
+    "status": 400,
+    "response": {
+      "message": "El espacio no está disponible en el período solicitado (3/01/2035 14:00 - 3/01/2035 15:00)"
+    }
+  }
+]
