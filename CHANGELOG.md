@@ -12,3 +12,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Pint, PHPStan, Pest y CI para PHP 8.3 y 8.5.
 - Modelo de espacios, con los tres espacios iniciales del sistema anterior.
 - Endpoints para listar, consultar, crear y desactivar espacios.
+- Modelo de reservas y detección de cruces de horario.
