@@ -1,0 +1,12 @@
+# Changelog
+
+Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
+
+## [Sin publicar]
+
+### Agregado
+
+- Base de la API con Laravel 13 y MySQL 8.4.
+- `GET /health` y CORS limitado al origen del frontend.
+- Errores de validación y de negocio con el formato que espera el frontend.
+- Pint, PHPStan, Pest y CI para PHP 8.3 y 8.5.
