@@ -14,3 +14,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Endpoints para listar, consultar, crear y desactivar espacios.
 - Modelo de reservas y detección de cruces de horario.
 - Consulta de espacios disponibles por período y tipo, resuelta en una sola consulta SQL.
+- Endpoints para crear una reserva, consultarla y listar las de un usuario.

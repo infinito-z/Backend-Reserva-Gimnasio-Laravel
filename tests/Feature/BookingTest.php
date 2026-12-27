@@ -1,0 +1,116 @@
+<?php
+
+use App\Enums\BookingStatus;
+use App\Models\Booking;
+use App\Models\Space;
+
+const USER_ID = '00000000-0000-0000-0000-000000000001';
+
+beforeEach(fn () => $this->travelTo('2027-03-01 12:00:00'));
+
+function bookingPayload(string $spaceId, array $overrides = []): array
+{
+    return [
+        'spaceId' => $spaceId,
+        'userId' => USER_ID,
+        'startDateTime' => '2027-03-01T14:00:00.000Z',
+        'endDateTime' => '2027-03-01T15:00:00.000Z',
+        'notes' => 'Llevo toalla',
+        ...$overrides,
+    ];
+}
+
+it('crea una reserva confirmada con el contrato del frontend', function () {
+    $space = Space::factory()->create(['name' => 'Box']);
+
+    $response = $this->postJson('/api/Bookings', bookingPayload($space->id))->assertCreated();
+
+    $id = $response->json('id');
+    $response->assertHeader('Location', url("/api/bookings/{$id}"))->assertExactJson([
+        'id' => $id,
+        'spaceId' => $space->id,
+        'spaceName' => 'Box',
+        'userId' => USER_ID,
+        'startDateTime' => '2027-03-01T14:00:00.000000Z',
+        'endDateTime' => '2027-03-01T15:00:00.000000Z',
+        'status' => 'CONFIRMED',
+        'notes' => 'Llevo toalla',
+        'createdAt' => '2027-03-01T12:00:00.000000Z',
+    ]);
+
+    // Al leerla, las fechas conservan la zona horaria.
+    expect($this->getJson("/api/Bookings/{$id}")->assertOk()->json())->toBe($response->json());
+});
+
+it('guarda en UTC las fechas con otra zona horaria', function () {
+    $this->postJson('/api/bookings', bookingPayload(Space::factory()->create()->id, [
+        'startDateTime' => '2027-03-01T09:00:00-05:00',
+        'endDateTime' => '2027-03-01T10:00:00-05:00',
+    ]))->assertCreated();
+
+    $this->assertDatabaseHas('bookings', ['starts_at' => '2027-03-01 14:00:00', 'ends_at' => '2027-03-01 15:00:00']);
+});
+
+it('rechaza datos inválidos', function (array $data, string $field, string $message) {
+    $this->postJson('/api/Bookings', bookingPayload(Space::factory()->create()->id, $data))
+        ->assertStatus(400)
+        ->assertExactJson(['errors' => [['field' => $field, 'message' => $message]]]);
+
+    $this->assertDatabaseEmpty('bookings');
+})->with([
+    'sin espacio' => [['spaceId' => null], 'SpaceId', 'El ID del espacio es requerido'],
+    'usuario inválido' => [['userId' => 'x'], 'UserId', 'El ID del usuario no es válido'],
+    'inicio pasado' => [['startDateTime' => '2027-03-01T11:00:00Z'], 'StartDateTime', 'La fecha de inicio debe ser en el futuro'],
+    'fin antes del inicio' => [['endDateTime' => '2027-03-01T13:00:00Z'], 'EndDateTime', 'La fecha de fin debe ser posterior a la fecha de inicio'],
+    'menos de 30 minutos' => [['endDateTime' => '2027-03-01T14:29:00Z'], 'EndDateTime', 'La duración mínima de una reserva es de 30 minutos'],
+    'más de 8 horas' => [['endDateTime' => '2027-03-01T22:01:00Z'], 'EndDateTime', 'La duración máxima de una reserva es de 8 horas'],
+    'notas largas' => [['notes' => str_repeat('a', 501)], 'Notes', 'Las notas no pueden exceder 500 caracteres'],
+]);
+
+it('acepta las duraciones límite', function (string $end) {
+    $this->postJson('/api/Bookings', bookingPayload(Space::factory()->create()->id, ['endDateTime' => $end]))
+        ->assertCreated();
+})->with(['30 minutos' => '2027-03-01T14:30:00Z', '8 horas' => '2027-03-01T22:00:00Z']);
+
+it('rechaza un horario que se cruza con otra reserva', function () {
+    $booking = Booking::factory()->create(['starts_at' => '2027-03-01 14:30', 'ends_at' => '2027-03-01 15:30']);
+
+    $this->postJson('/api/Bookings', bookingPayload($booking->space_id))
+        ->assertStatus(400)
+        ->assertExactJson(['message' => 'El espacio no está disponible en el período solicitado']);
+});
+
+it('permite reservar un horario cancelado o el siguiente a otra reserva', function (array $existing) {
+    $booking = Booking::factory()->create($existing);
+
+    $this->postJson('/api/Bookings', bookingPayload($booking->space_id))->assertCreated();
+})->with([
+    'cancelada' => [['starts_at' => '2027-03-01 14:00', 'ends_at' => '2027-03-01 15:00', 'status' => BookingStatus::Cancelled]],
+    'contigua' => [['starts_at' => '2027-03-01 13:00', 'ends_at' => '2027-03-01 14:00']],
+]);
+
+it('rechaza espacios inactivos o inexistentes', function (Closure $spaceId) {
+    $this->postJson('/api/Bookings', bookingPayload($spaceId()))
+        ->assertStatus(400)
+        ->assertExactJson(['message' => 'El espacio no está disponible en el período solicitado']);
+})->with([
+    'inactivo' => [fn () => Space::factory()->inactive()->create()->id],
+    'inexistente' => [fn () => fake()->uuid()],
+]);
+
+it('lista solo las reservas del usuario, de la más reciente a la más antigua', function () {
+    Booking::factory()->create();
+    $first = Booking::factory()->create(['user_id' => USER_ID, 'starts_at' => '2027-03-02 14:00', 'ends_at' => '2027-03-02 15:00']);
+    $last = Booking::factory()->create(['user_id' => USER_ID, 'starts_at' => '2027-03-03 14:00', 'ends_at' => '2027-03-03 15:00']);
+
+    $response = $this->getJson('/api/Bookings/user/'.USER_ID)->assertOk();
+
+    expect($response->json('*.id'))->toBe([$last->id, $first->id])
+        ->and($response->json('0.spaceName'))->toBe($last->space->name);
+});
+
+it('responde 404 si la reserva no existe', function () {
+    $this->getJson('/api/Bookings/'.fake()->uuid())
+        ->assertNotFound()
+        ->assertExactJson(['message' => 'Recurso no encontrado']);
+});
