@@ -16,3 +16,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Consulta de espacios disponibles por período y tipo, resuelta en una sola consulta SQL.
 - Endpoints para crear una reserva, consultarla y listar las de un usuario.
 - Protección contra doble reserva: las peticiones simultáneas sobre un mismo espacio se atienden de una en una.
+- Cancelación de reservas, que libera el horario.

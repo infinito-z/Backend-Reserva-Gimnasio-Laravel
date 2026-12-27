@@ -6,7 +6,7 @@ API REST para gestionar los espacios y las reservas de un gimnasio. Reemplaza al
 
 - [x] Base del proyecto, `/health`, CORS y CI
 - [x] Espacios
-- [ ] Reservas
+- [x] Reservas
 - [ ] Autenticación
 
 > La API todavía no tiene autenticación. No la publiques en internet.
@@ -48,6 +48,10 @@ Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALL
 | GET | `/api/spaces/available?startDateTime=...&endDateTime=...&type=...` | Espacios libres en un período; `type` es opcional |
 | POST | `/api/spaces` | Crear un espacio |
 | DELETE | `/api/spaces/{id}` | Desactivar un espacio |
+| POST | `/api/bookings` | Crear una reserva |
+| GET | `/api/bookings/{id}` | Consultar una reserva |
+| GET | `/api/bookings/user/{userId}` | Reservas de un usuario |
+| DELETE | `/api/bookings/{id}` | Cancelar una reserva |
 
 ## Comandos
 

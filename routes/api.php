@@ -20,5 +20,6 @@ foreach (['bookings', 'Bookings'] as $prefix) {
         Route::post('/', 'store');
         Route::get('/user/{userId}', 'forUser')->whereUuid('userId');
         Route::get('/{booking}', 'show')->whereUuid('booking');
+        Route::delete('/{booking}', 'destroy')->whereUuid('booking');
     });
 }

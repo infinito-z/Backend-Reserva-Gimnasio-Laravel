@@ -114,3 +114,22 @@ it('responde 404 si la reserva no existe', function () {
         ->assertNotFound()
         ->assertExactJson(['message' => 'Recurso no encontrado']);
 });
+
+it('cancela una reserva y libera el horario', function () {
+    $booking = Booking::factory()->create(['starts_at' => '2027-03-01 14:00', 'ends_at' => '2027-03-01 15:00']);
+
+    $this->deleteJson("/api/Bookings/{$booking->id}")->assertNoContent();
+
+    $this->getJson("/api/Bookings/{$booking->id}")->assertOk()->assertJson(['status' => 'CANCELLED']);
+    $this->postJson('/api/Bookings', bookingPayload($booking->space_id))->assertCreated();
+});
+
+it('no cancela una reserva completada o ya cancelada', function (BookingStatus $status) {
+    $booking = Booking::factory()->create(['status' => $status]);
+
+    $this->deleteJson("/api/Bookings/{$booking->id}")
+        ->assertStatus(400)
+        ->assertExactJson(['message' => 'No se puede cancelar una reserva completada o ya cancelada']);
+
+    expect($booking->refresh()->status)->toBe($status);
+})->with([BookingStatus::Completed, BookingStatus::Cancelled]);

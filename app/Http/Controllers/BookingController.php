@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
+use App\Actions\CancelBooking;
 use App\Actions\CreateBooking;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
 
 class BookingController extends Controller
 {
@@ -40,5 +42,13 @@ class BookingController extends Controller
         return BookingResource::collection(
             Booking::with('space')->where('user_id', $userId)->orderByDesc('starts_at')->get(),
         );
+    }
+
+    /** No borra la reserva: la marca como cancelada. */
+    public function destroy(Booking $booking, CancelBooking $cancelBooking): Response
+    {
+        $cancelBooking->handle($booking);
+
+        return response()->noContent();
     }
 }
