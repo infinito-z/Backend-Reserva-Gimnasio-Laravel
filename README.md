@@ -1,6 +1,6 @@
 # Reserva Gimnasio: backend
 
-API REST para gestionar los espacios y las reservas de un gimnasio. Reemplaza al [backend en .NET](https://github.com/Sistema-Reserva-Gimnasio/Backend-Reserva-Gimnasio) y la consume el [frontend en Vue](https://github.com/Sistema-Reserva-Gimnasio/Frontend-Reserva-Gimnasio).
+API REST para gestionar los espacios y las reservas de un gimnasio. Reemplaza al [backend en .NET](https://github.com/Sistema-Reserva-Gimnasio/Backend-Reserva-Gimnasio) y la consume el [frontend en Vue](https://github.com/infinito-z/Frontend-Reserva-Gimnasio).
 
 ## Estado
 
