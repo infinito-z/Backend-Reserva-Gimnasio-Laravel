@@ -8,6 +8,7 @@ use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\GymController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SpaceController;
 use App\Http\Middleware\EnsureGymMember;
@@ -63,6 +64,11 @@ Route::prefix('gyms/{gym}')->where(['gym' => Gym::SLUG_PATTERN])->middleware(Set
             Route::post('/sessions/{session}/enrollments', 'store')->whereUuid('session');
             Route::get('/enrollments/mine', 'mine');
             Route::delete('/enrollments/{enrollment}', 'destroy')->whereUuid('enrollment');
+        });
+
+        Route::controller(MembershipController::class)->group(function (): void {
+            Route::get('/plans', 'plans');
+            Route::get('/memberships/mine', 'mine');
         });
 
         Route::controller(BookingController::class)->prefix('bookings')->group(function (): void {

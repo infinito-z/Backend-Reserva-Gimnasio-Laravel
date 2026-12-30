@@ -8,18 +8,15 @@ use App\Enums\EnrollmentStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
-use App\Models\GymMember;
 use Illuminate\Support\Facades\DB;
 
 /** Inscribe a una persona. Si no quedan cupos, la pone al final de la lista de espera. */
 class EnrollInClass
 {
+    public function __construct(private readonly EnsureCanReserve $ensureCanReserve) {}
+
     public function handle(ClassSession $session, string $userId): Enrollment
     {
-        if (GymMember::active()->where('user_id', $userId)->doesntExist()) {
-            throw new BusinessRuleException('La persona no pertenece a este gimnasio o está suspendida');
-        }
-
         return DB::transaction(function () use ($session, $userId): Enrollment {
             // Pone en fila las inscripciones de una misma sesión. Debe ser la primera consulta de la transacción:
             // así el conteo de cupos ya ve lo que confirmó la petición anterior.
@@ -28,6 +25,9 @@ class EnrollInClass
             if (! $session->isOpen()) {
                 throw new BusinessRuleException('La clase ya empezó o está cancelada');
             }
+
+            // Antes de cualquier otra lectura: también bloquea a la persona.
+            $this->ensureCanReserve->handle($userId, $session->starts_at);
 
             $enrollment = $session->enrollments()->firstOrNew(['user_id' => $userId]);
 

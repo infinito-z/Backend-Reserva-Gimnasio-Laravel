@@ -8,8 +8,8 @@ use App\Actions\ChangeMemberRole;
 use App\Actions\JoinGym;
 use App\Actions\SuspendMember;
 use App\Http\Requests\UpdateMemberRoleRequest;
+use App\Http\Resources\GymAccessResource;
 use App\Http\Resources\MemberResource;
-use App\Http\Resources\MembershipResource;
 use App\Models\GymMember;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -25,9 +25,9 @@ class MemberController extends Controller
         return MemberResource::collection(GymMember::with('user')->get()->sortBy('user.name')->values());
     }
 
-    public function join(#[CurrentUser] User $user, JoinGym $joinGym): MembershipResource
+    public function join(#[CurrentUser] User $user, JoinGym $joinGym): GymAccessResource
     {
-        return MembershipResource::make($joinGym->handle($user)->load('gym'));
+        return GymAccessResource::make($joinGym->handle($user)->load('gym'));
     }
 
     public function updateRole(UpdateMemberRoleRequest $request, GymMember $member, ChangeMemberRole $changeMemberRole): MemberResource

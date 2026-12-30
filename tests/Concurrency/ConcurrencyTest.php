@@ -11,9 +11,13 @@ use App\Models\ClassType;
 use App\Models\Enrollment;
 use App\Models\Gym;
 use App\Models\GymMember;
+use App\Models\Membership;
+use App\Models\MembershipPlan;
+use App\Models\Payment;
 use App\Models\Space;
 use App\Models\User;
 use App\Support\CurrentGym;
+use Carbon\CarbonImmutable;
 use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\Process;
 
@@ -21,7 +25,7 @@ beforeEach(fn () => useGym());
 
 // Los otros procesos solo ven datos confirmados, así que aquí no hay transacción que revertir.
 afterEach(function () {
-    foreach ([Activity::class, Enrollment::class, ClassSession::class, ClassSchedule::class, ClassType::class, Booking::class, Space::class, GymMember::class, User::class, Gym::class] as $model) {
+    foreach ([Activity::class, Enrollment::class, ClassSession::class, ClassSchedule::class, ClassType::class, Booking::class, Space::class, Payment::class, Membership::class, MembershipPlan::class, GymMember::class, User::class, Gym::class] as $model) {
         $model::query()->delete();
     }
 });
@@ -83,6 +87,35 @@ it('con un cupo entra una sola persona y el resto queda en espera, en orden', fu
 
         expect(runAtOnce($actions))->toEqual(['CONFIRMED' => 1, 'WAITLISTED' => 7])
             ->and($session->enrollments()->whereNotNull('waitlist_order')->orderBy('waitlist_order')->pluck('waitlist_order')->all())->toBe(range(1, 7));
+    }
+});
+
+it('el límite semanal se respeta aunque la persona reserve varias cosas a la vez', function () {
+    foreach (range(1, 3) as $round) {
+        $userId = joinGym()->user_id;
+        Membership::where('user_id', $userId)->update(['weekly_limit' => 2]);
+        // La semana de las reservas que hace run-action.php.
+        $startsAt = CarbonImmutable::parse('2035-01-02 14:00:00');
+
+        $results = runAtOnce([
+            ...collect(range(1, 4))->map(fn () => ['enroll', ClassSession::factory()->create(['starts_at' => $startsAt])->id, $userId])->all(),
+            ...collect(range(1, 4))->map(fn () => ['book', Space::factory()->create()->id, $userId])->all(),
+        ]);
+
+        expect($results['rejected'])->toBe(6)
+            ->and(Enrollment::where('user_id', $userId)->count() + Booking::where('user_id', $userId)->count())->toBe(2);
+    }
+});
+
+it('dos renovaciones simultáneas quedan una a continuación de la otra', function () {
+    $userId = GymMember::factory()->create()->user_id;
+    $planId = MembershipPlan::factory()->create()->id;
+
+    expect(runAtOnce(array_fill(0, 4, ['pay', $userId, $planId])))->toEqual(['paid' => 4]);
+
+    $periods = Membership::orderBy('starts_on')->get();
+    foreach ($periods->skip(1) as $index => $next) {
+        expect(CarbonImmutable::parse($periods[$index - 1]->ends_on)->addDay()->toDateString())->toBe($next->starts_on);
     }
 });
 

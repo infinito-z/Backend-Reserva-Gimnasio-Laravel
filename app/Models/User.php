@@ -34,7 +34,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
      *
      * @return HasMany<GymMember, $this>
      */
-    public function memberships(): HasMany
+    public function gymMembers(): HasMany
     {
         return $this->hasMany(GymMember::class)->withoutGlobalScope('gym');
     }
@@ -66,7 +66,7 @@ class User extends Authenticatable implements FilamentUser, HasTenants
      */
     private function managedGyms(): Builder
     {
-        return Gym::active()->whereIn('id', $this->memberships()
+        return Gym::active()->whereIn('id', $this->gymMembers()
             ->active()
             ->whereIn('role', array_filter(GymRole::cases(), fn (GymRole $role): bool => $role->isFrontDesk()))
             ->select('gym_id'));

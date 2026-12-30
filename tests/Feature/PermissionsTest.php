@@ -57,6 +57,8 @@ $actions = [
     'cancelar una reserva de otro' => [$frontDesk, fn () => ['DELETE', 'bookings/'.Booking::factory()->create()->id]],
     'ver el calendario' => [$everyone, fn () => ['GET', 'schedule?from=2027-03-01&to=2027-03-07']],
     'inscribirse a una clase' => [$everyone, fn () => ['POST', 'sessions/'.ClassSession::factory()->create()->id.'/enrollments']],
+    'ver los planes' => [$everyone, fn () => ['GET', 'plans']],
+    'ver sus membresías' => [$everyone, fn () => ['GET', 'memberships/mine']],
     'listar sus inscripciones' => [$everyone, fn () => ['GET', 'enrollments/mine']],
     'cancelar su inscripción' => [$everyone, fn (GymMember $me) => ['DELETE', 'enrollments/'.enrollmentOf($me)]],
     'inscribir a otro' => [$frontDesk, fn () => ['POST', 'sessions/'.ClassSession::factory()->create()->id.'/enrollments', ['userId' => joinGym()->user_id]]],
@@ -106,7 +108,7 @@ function memberRoutes(): array
 }
 
 it('exige sesión en todo lo que no es público', function () {
-    expect(memberRoutes())->toHaveCount(19);
+    expect(memberRoutes())->toHaveCount(21);
 
     foreach ([...memberRoutes(), ['POST', '/api/gyms/central/join'], ['GET', '/api/auth/me'], ['POST', '/api/auth/logout'], ['POST', '/api/invitations/x/accept']] as [$method, $path]) {
         $this->json($method, $path)->assertUnauthorized()->assertExactJson(['message' => 'Inicia sesión para continuar']);

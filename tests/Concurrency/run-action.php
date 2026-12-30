@@ -9,6 +9,8 @@ use App\Actions\CancelEnrollment;
 use App\Actions\CreateBooking;
 use App\Actions\CreateClassSchedule;
 use App\Actions\EnrollInClass;
+use App\Actions\RegisterMembership;
+use App\Enums\PaymentMethod;
 use App\Exceptions\BusinessRuleException;
 use App\Models\ClassSession;
 use App\Models\Enrollment;
@@ -44,6 +46,11 @@ $run = match ($action) {
     },
     'enroll' => function () use ($app, $data) {
         return $app->make(EnrollInClass::class)->handle(ClassSession::findOrFail($data[0]), $data[1])->status->value;
+    },
+    'pay' => function () use ($app, $data) {
+        $app->make(RegisterMembership::class)->handle($data[0], $data[1], PaymentMethod::Cash);
+
+        return 'paid';
     },
     'cancel' => function () use ($app, $data) {
         $app->make(CancelEnrollment::class)->handle(Enrollment::findOrFail($data[0]));

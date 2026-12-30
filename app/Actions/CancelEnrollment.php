@@ -38,12 +38,12 @@ class CancelEnrollment
         });
     }
 
-    /** Salta a quien está suspendido, que conserva su lugar por si vuelve. */
+    /** Salta a quien está suspendido o sin membresía para ese día, que conserva su lugar por si vuelve. */
     private function giveSpotToNextInLine(ClassSession $session): void
     {
         $session->enrollments()
             ->where('status', EnrollmentStatus::Waitlisted)
-            ->whereIn('user_id', GymMember::active()->select('user_id'))
+            ->whereIn('user_id', GymMember::active()->allowedOn($session->local_date)->select('user_id'))
             ->orderBy('waitlist_order')
             ->first()
             ?->update(['status' => EnrollmentStatus::Confirmed, 'waitlist_order' => null]);

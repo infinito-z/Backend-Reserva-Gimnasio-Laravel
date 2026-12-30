@@ -7,8 +7,8 @@ namespace App\Http\Controllers;
 use App\Actions\AcceptInvitation;
 use App\Actions\InviteStaff;
 use App\Http\Requests\StoreInvitationRequest;
+use App\Http\Resources\GymAccessResource;
 use App\Http\Resources\InvitationResource;
-use App\Http\Resources\MembershipResource;
 use App\Models\Invitation;
 use App\Models\User;
 use Illuminate\Container\Attributes\CurrentUser;
@@ -26,8 +26,8 @@ class InvitationController extends Controller
         return InvitationResource::make(Invitation::forToken($token)->with('gym')->firstOrFail());
     }
 
-    public function accept(string $token, #[CurrentUser] User $user, AcceptInvitation $acceptInvitation): MembershipResource
+    public function accept(string $token, #[CurrentUser] User $user, AcceptInvitation $acceptInvitation): GymAccessResource
     {
-        return MembershipResource::make($acceptInvitation->handle($token, $user)->load('gym'));
+        return GymAccessResource::make($acceptInvitation->handle($token, $user)->load('gym'));
     }
 }

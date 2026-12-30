@@ -3,9 +3,12 @@
 use App\Enums\GymRole;
 use App\Models\Gym;
 use App\Models\GymMember;
+use App\Models\Membership;
+use App\Models\MembershipPlan;
 use App\Models\User;
 use App\Support\CurrentGym;
 use Filament\Facades\Filament;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -23,14 +26,24 @@ function useGym(string $slug = 'central'): Gym
     return $gym;
 }
 
-/** Agrega una persona al gimnasio actual. Con un id conocido, la reutiliza en varios gimnasios. */
+/** Agrega una persona al gimnasio actual; si es socio, con una membresía sin límites. Con un id conocido, la reutiliza en varios gimnasios. */
 function joinGym(GymRole $role = GymRole::Member, ?string $userId = null): GymMember
 {
     $user = $userId === null
         ? User::factory()->create()
         : User::find($userId) ?? User::factory()->create(['id' => $userId]);
 
-    return GymMember::factory()->for($user)->role($role)->create();
+    $member = GymMember::factory()->for($user)->role($role)->create();
+
+    // Con membresía, para que los socios puedan reservar. Sin eventos: no ensucia el registro de actividad.
+    if ($role === GymRole::Member) {
+        $gymId = $member->gym_id;
+        Model::withoutEvents(fn () => Membership::factory()
+            ->for(MembershipPlan::factory()->state(['gym_id' => $gymId]), 'plan')
+            ->create(['gym_id' => $gymId, 'user_id' => $user->id]));
+    }
+
+    return $member;
 }
 
 /** Inicia sesión como alguien del gimnasio actual, con el rol indicado. */

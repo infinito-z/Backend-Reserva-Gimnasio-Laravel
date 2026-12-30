@@ -15,7 +15,7 @@ it('permite unirse como socio con el correo confirmado', function () {
     $this->postJson('/api/gyms/central/join', ['role' => 'admin'])->assertCreated()->assertJson(['slug' => 'central', 'role' => 'member', 'suspended' => false]);
     $this->postJson('/api/gyms/central/join')->assertOk();
 
-    expect($user->memberships()->count())->toBe(1);
+    expect($user->gymMembers()->count())->toBe(1);
 });
 
 it('no permite unirse sin confirmar el correo', function () {

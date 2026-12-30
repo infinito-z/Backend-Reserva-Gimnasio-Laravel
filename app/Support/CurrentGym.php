@@ -44,6 +44,12 @@ class CurrentGym
         return $this->gym ?? throw new LogicException('No hay un gimnasio actual definido.');
     }
 
+    /** Fecha de hoy en el gimnasio, AAAA-MM-DD. */
+    public function today(): string
+    {
+        return now($this->get()->timezone)->toDateString();
+    }
+
     public function id(): string
     {
         return $this->get()->id;

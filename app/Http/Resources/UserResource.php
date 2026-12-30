@@ -18,7 +18,7 @@ class UserResource extends JsonResource
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
-        $memberships = $this->memberships()
+        $members = $this->gymMembers()
             ->with('gym')
             ->whereRelation('gym', 'is_active', true)
             ->get()
@@ -30,7 +30,7 @@ class UserResource extends JsonResource
             'name' => $this->name,
             'email' => $this->email,
             'emailVerified' => $this->email_verified_at !== null,
-            'gyms' => MembershipResource::collection($memberships),
+            'gyms' => GymAccessResource::collection($members),
         ];
     }
 }

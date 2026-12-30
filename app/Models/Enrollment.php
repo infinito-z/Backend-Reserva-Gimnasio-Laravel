@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\ClassSessionStatus;
 use App\Enums\EnrollmentStatus;
 use App\Models\Concerns\BelongsToGym;
 use App\Models\Concerns\RecordsActivity;
@@ -46,6 +47,21 @@ class Enrollment extends Model
     public function scopeCurrent(Builder $query): void
     {
         $query->whereIn('status', [EnrollmentStatus::Confirmed, EnrollmentStatus::Waitlisted]);
+    }
+
+    /**
+     * Las que cuentan para el límite semanal: con cupo, o en espera de una clase que no ha empezado.
+     *
+     * @param  Builder<Enrollment>  $query
+     */
+    public function scopeUsingSpot(Builder $query): void
+    {
+        $query->whereHas('session', fn (Builder $session) => $session->where('status', ClassSessionStatus::Scheduled))
+            ->where(fn (Builder $either) => $either
+                ->where('status', EnrollmentStatus::Confirmed)
+                ->orWhere(fn (Builder $waiting) => $waiting
+                    ->where('status', EnrollmentStatus::Waitlisted)
+                    ->whereHas('session', fn (Builder $session) => $session->where('starts_at', '>', now()))));
     }
 
     /**

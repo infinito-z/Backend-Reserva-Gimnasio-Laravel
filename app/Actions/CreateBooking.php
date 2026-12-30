@@ -7,14 +7,16 @@ namespace App\Actions;
 use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
-use App\Models\GymMember;
 use App\Models\Space;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 
 class CreateBooking
 {
-    public function __construct(private readonly FindOccupiedPeriods $findOccupiedPeriods) {}
+    public function __construct(
+        private readonly FindOccupiedPeriods $findOccupiedPeriods,
+        private readonly EnsureCanReserve $ensureCanReserve,
+    ) {}
 
     public function handle(
         string $spaceId,
@@ -23,14 +25,11 @@ class CreateBooking
         CarbonImmutable $endsAt,
         ?string $notes = null,
     ): Booking {
-        if (GymMember::active()->where('user_id', $userId)->doesntExist()) {
-            throw new BusinessRuleException('La persona no pertenece a este gimnasio o está suspendida');
-        }
-
         return DB::transaction(function () use ($spaceId, $userId, $startsAt, $endsAt, $notes): Booking {
             // El bloqueo pone en fila las reservas y horarios de clase de un mismo espacio. Debe ser la primera consulta de la transacción:
             // así la búsqueda de cruces ya ve lo que confirmó la petición anterior.
             $space = Space::active()->lockForUpdate()->find($spaceId);
+            $this->ensureCanReserve->handle($userId, $startsAt);
 
             if ($space === null || $this->findOccupiedPeriods->handle($startsAt, $endsAt, $space->id)->isNotEmpty()) {
                 throw new BusinessRuleException('El espacio no está disponible en el período solicitado');

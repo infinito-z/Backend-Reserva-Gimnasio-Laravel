@@ -34,6 +34,9 @@
       "name": "Clases"
     },
     {
+      "name": "Membresías"
+    },
+    {
       "name": "Estado"
     }
   ],
@@ -926,7 +929,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Membership"
+                  "$ref": "#/components/schemas/GymAccess"
                 }
               }
             }
@@ -936,7 +939,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Membership"
+                  "$ref": "#/components/schemas/GymAccess"
                 }
               }
             }
@@ -1277,7 +1280,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Membership"
+                  "$ref": "#/components/schemas/GymAccess"
                 }
               }
             }
@@ -1287,7 +1290,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Membership"
+                  "$ref": "#/components/schemas/GymAccess"
                 }
               }
             }
@@ -1514,6 +1517,94 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/gyms/{gym}/plans": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Membresías"
+        ],
+        "operationId": "listPlans",
+        "summary": "Planes a la venta",
+        "description": "Del más barato al más caro. Se pagan en recepción.",
+        "responses": {
+          "200": {
+            "description": "Planes activos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MembershipPlan"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/gyms/{gym}/memberships/mine": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Membresías"
+        ],
+        "operationId": "listMyMemberships",
+        "summary": "Membresías propias",
+        "description": "De la más reciente a la más antigua, sin las anuladas. Un socio necesita una vigente en la fecha que quiere reservar; el personal no.",
+        "responses": {
+          "200": {
+            "description": "Membresías",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Membership"
+                  }
+                }
+              }
+            }
           },
           "401": {
             "$ref": "#/components/responses/Unauthorized"
@@ -1788,7 +1879,7 @@
         ],
         "description": "Socio, instructor, recepción o administrador"
       },
-      "Membership": {
+      "GymAccess": {
         "type": "object",
         "required": [
           "slug",
@@ -1839,7 +1930,7 @@
             "type": "array",
             "description": "Gimnasios activos a los que pertenece",
             "items": {
-              "$ref": "#/components/schemas/Membership"
+              "$ref": "#/components/schemas/GymAccess"
             }
           }
         }
@@ -2091,6 +2182,119 @@
                   "type": "string",
                   "format": "date-time"
                 }
+              }
+            }
+          }
+        }
+      },
+      "MembershipPlan": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "priceCents",
+          "durationCount",
+          "durationUnit",
+          "weeklyLimit"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "priceCents": {
+            "type": "integer",
+            "description": "Precio en céntimos de sol",
+            "examples": [
+              12000
+            ]
+          },
+          "durationCount": {
+            "type": "integer"
+          },
+          "durationUnit": {
+            "type": "string",
+            "enum": [
+              "DAY",
+              "MONTH"
+            ]
+          },
+          "weeklyLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Clases y espacios por semana, de lunes a domingo; null si no hay límite"
+          }
+        }
+      },
+      "Membership": {
+        "type": "object",
+        "required": [
+          "id",
+          "planName",
+          "status",
+          "startsOn",
+          "endsOn",
+          "weeklyLimit",
+          "freeze"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "planName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "UPCOMING",
+              "ACTIVE",
+              "FROZEN",
+              "EXPIRED",
+              "CANCELLED"
+            ]
+          },
+          "startsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Primer día, en la fecha del gimnasio"
+          },
+          "endsOn": {
+            "type": "string",
+            "format": "date",
+            "description": "Último día, inclusive"
+          },
+          "weeklyLimit": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Clases y espacios por semana, de lunes a domingo; null si no hay límite"
+          },
+          "freeze": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "Congelamiento en curso o programado",
+            "required": [
+              "startsOn",
+              "endsOn"
+            ],
+            "properties": {
+              "startsOn": {
+                "type": "string",
+                "format": "date"
+              },
+              "endsOn": {
+                "type": "string",
+                "format": "date"
               }
             }
           }

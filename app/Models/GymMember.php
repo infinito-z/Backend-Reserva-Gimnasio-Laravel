@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Pertenencia de una persona a un gimnasio, con su rol en él.
@@ -39,6 +40,12 @@ class GymMember extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return HasMany<Membership, $this> */
+    public function memberships(): HasMany
+    {
+        return $this->hasMany(Membership::class, 'user_id', 'user_id');
+    }
+
     public function activityLabel(): string
     {
         return (string) $this->user()->value('name');
@@ -54,6 +61,18 @@ class GymMember extends Model
     public function scopeActive(Builder $query): void
     {
         $query->whereNull('suspended_at');
+    }
+
+    /**
+     * Quienes pueden reservar para esa fecha: el personal y los socios con membresía.
+     *
+     * @param  Builder<GymMember>  $query
+     */
+    public function scopeAllowedOn(Builder $query, string $date): void
+    {
+        $query->where(fn (Builder $either) => $either
+            ->where('role', '!=', GymRole::Member)
+            ->orWhereIn('user_id', Membership::covering($date)->select('user_id')));
     }
 
     public function isSuspended(): bool

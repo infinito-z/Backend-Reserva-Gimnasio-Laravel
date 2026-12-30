@@ -6,6 +6,7 @@ use App\Models\Booking;
 use App\Models\ClassSession;
 use App\Models\Concerns\BelongsToGym;
 use App\Models\Gym;
+use App\Models\GymMember;
 use App\Models\Space;
 use App\Models\User;
 use App\Support\CurrentGym;
@@ -13,6 +14,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
+use Laravel\Sanctum\Sanctum;
 
 const MEMBER_ID = '00000000-0000-0000-0000-000000000001';
 
@@ -102,6 +104,22 @@ it('no inscribe a una persona que solo es de otro gimnasio', function () {
 
     $this->postJson("/api/gyms/norte/sessions/{$session->id}/enrollments", ['userId' => $outsider->user_id])->assertStatus(400);
     $this->assertDatabaseCount('enrollments', 0);
+});
+
+it('la membresía de un gimnasio no sirve en otro', function () {
+    $userId = joinGym()->user_id;
+    app(CurrentGym::class)->set($this->norte);
+    GymMember::factory()->create(['user_id' => $userId]);
+    $session = ClassSession::factory()->create();
+    Sanctum::actingAs(User::findOrFail($userId));
+
+    $this->postJson("/api/gyms/norte/sessions/{$session->id}/enrollments")->assertStatus(400)
+        ->assertJson(['message' => 'No hay una membresía vigente para el 02/03/2027']);
+
+    foreach (['central' => 1, 'norte' => 0] as $gym => $count) {
+        $this->getJson("/api/gyms/{$gym}/memberships/mine")->assertOk()->assertJsonCount($count);
+        $this->getJson("/api/gyms/{$gym}/plans")->assertOk()->assertJsonCount($count);
+    }
 });
 
 it('no muestra a las personas de otro gimnasio', function () {
