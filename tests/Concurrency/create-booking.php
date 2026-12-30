@@ -2,7 +2,7 @@
 
 /**
  * Proceso independiente que intenta una reserva en el instante indicado.
- * Uso: php create-booking.php <gymId> <spaceId> <instante unix con decimales>
+ * Uso: php create-booking.php <gymId> <spaceId> <userId> <instante unix con decimales>
  */
 
 use App\Actions\CreateBooking;
@@ -18,7 +18,7 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-[, $gymId, $spaceId, $startAt] = $argv;
+[, $gymId, $spaceId, $userId, $startAt] = $argv;
 
 $app->make(CurrentGym::class)->set(Gym::findOrFail($gymId));
 
@@ -35,7 +35,7 @@ if (microtime(true) >= (float) $startAt) {
 time_sleep_until((float) $startAt);
 
 try {
-    $action->handle($spaceId, '00000000-0000-0000-0000-000000000001', $startsAt, $startsAt->addHour());
+    $action->handle($spaceId, $userId, $startsAt, $startsAt->addHour());
     echo 'created';
 } catch (BusinessRuleException) {
     echo 'rejected';

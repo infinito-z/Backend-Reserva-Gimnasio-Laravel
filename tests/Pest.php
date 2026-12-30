@@ -1,6 +1,9 @@
 <?php
 
+use App\Enums\GymRole;
 use App\Models\Gym;
+use App\Models\GymMember;
+use App\Models\User;
 use App\Support\CurrentGym;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -16,4 +19,14 @@ function useGym(string $slug = 'central'): Gym
     app(CurrentGym::class)->set($gym);
 
     return $gym;
+}
+
+/** Agrega una persona al gimnasio actual. Con un id conocido, la reutiliza en varios gimnasios. */
+function joinGym(GymRole $role = GymRole::Member, ?string $userId = null): GymMember
+{
+    $user = $userId === null
+        ? User::factory()->create()
+        : User::find($userId) ?? User::factory()->create(['id' => $userId]);
+
+    return GymMember::factory()->for($user)->role($role)->create();
 }

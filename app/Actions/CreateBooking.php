@@ -7,6 +7,7 @@ namespace App\Actions;
 use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
 use App\Models\Booking;
+use App\Models\GymMember;
 use App\Models\Space;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -20,8 +21,12 @@ class CreateBooking
         CarbonImmutable $endsAt,
         ?string $notes = null,
     ): Booking {
+        if (GymMember::active()->where('user_id', $userId)->doesntExist()) {
+            throw new BusinessRuleException('La persona no pertenece a este gimnasio o está suspendida');
+        }
+
         return DB::transaction(function () use ($spaceId, $userId, $startsAt, $endsAt, $notes): Booking {
-            // El bloqueo pone en fila las reservas de un mismo espacio. Debe ser la primera consulta:
+            // El bloqueo pone en fila las reservas de un mismo espacio. Debe ser la primera consulta de la transacción:
             // así la búsqueda de cruces ya ve lo que confirmó la petición anterior.
             $space = Space::active()->lockForUpdate()->find($spaceId);
 

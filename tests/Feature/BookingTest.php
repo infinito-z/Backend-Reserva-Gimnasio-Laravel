@@ -2,13 +2,16 @@
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use App\Models\GymMember;
 use App\Models\Space;
+use App\Models\User;
 
 const USER_ID = '00000000-0000-0000-0000-000000000001';
 
 beforeEach(function () {
     $this->travelTo('2027-03-01 12:00:00');
     useGym();
+    joinGym(userId: USER_ID);
 });
 
 function bookingPayload(string $spaceId, array $overrides = []): array
@@ -90,6 +93,15 @@ it('permite reservar un horario cancelado o el siguiente a otra reserva', functi
 })->with([
     'cancelada' => [['starts_at' => '2027-03-01 14:00', 'ends_at' => '2027-03-01 15:00', 'status' => BookingStatus::Cancelled]],
     'contigua' => [['starts_at' => '2027-03-01 13:00', 'ends_at' => '2027-03-01 14:00']],
+]);
+
+it('rechaza a quien no pertenece al gimnasio o está suspendido', function (Closure $userId) {
+    $this->postJson('/api/gyms/central/bookings', bookingPayload(Space::factory()->create()->id, ['userId' => $userId()]))
+        ->assertStatus(400)
+        ->assertExactJson(['message' => 'La persona no pertenece a este gimnasio o está suspendida']);
+})->with([
+    'ajeno' => [fn () => User::factory()->create()->id],
+    'suspendido' => [fn () => GymMember::factory()->suspended()->create()->user_id],
 ]);
 
 it('rechaza espacios inactivos o inexistentes', function (Closure $spaceId) {

@@ -71,6 +71,7 @@ it('responde igual que la API .NET', function () {
     $steps = json_decode(file_get_contents(__DIR__.'/dotnet-responses.json'), true, flags: JSON_THROW_ON_ERROR);
     $ids = [];
     useGym();
+    joinGym(userId: '00000000-0000-0000-0000-000000000001');
 
     foreach ($steps as $step) {
         $path = strtr($step['path'], ['/api/Spaces' => '/api/gyms/central/spaces', '/api/Bookings' => '/api/gyms/central/bookings', ...$ids]);

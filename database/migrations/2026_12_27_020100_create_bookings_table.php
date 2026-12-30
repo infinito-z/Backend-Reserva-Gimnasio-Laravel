@@ -12,7 +12,6 @@ return new class extends Migration
             $table->uuid('id')->primary();
             $table->foreignUuid('gym_id')->constrained()->restrictOnDelete();
             $table->uuid('space_id');
-            // Sin clave foránea hasta que exista la autenticación.
             $table->uuid('user_id');
             $table->dateTime('starts_at');
             $table->dateTime('ends_at');
@@ -20,8 +19,9 @@ return new class extends Migration
             $table->string('notes', 500)->nullable();
             $table->timestamps();
 
-            // Impide que una reserva apunte a un espacio de otro gimnasio.
+            // El espacio y la persona deben ser del mismo gimnasio que la reserva.
             $table->foreign(['gym_id', 'space_id'])->references(['gym_id', 'id'])->on('spaces')->restrictOnDelete();
+            $table->foreign(['gym_id', 'user_id'])->references(['gym_id', 'user_id'])->on('gym_members')->restrictOnDelete();
             $table->index(['space_id', 'starts_at', 'ends_at']);
             $table->index(['gym_id', 'user_id', 'starts_at']);
         });

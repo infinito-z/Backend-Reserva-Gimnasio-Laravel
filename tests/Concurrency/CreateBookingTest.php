@@ -2,7 +2,9 @@
 
 use App\Models\Booking;
 use App\Models\Gym;
+use App\Models\GymMember;
 use App\Models\Space;
+use App\Models\User;
 use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\Process;
 
@@ -12,22 +14,25 @@ beforeEach(fn () => useGym());
 afterEach(function () {
     Booking::query()->delete();
     Space::query()->delete();
+    GymMember::query()->delete();
+    User::query()->delete();
     Gym::query()->delete();
 });
 
 it('acepta una sola reserva cuando varias llegan a la vez', function () {
     $attempts = 8;
+    $userId = joinGym()->user_id;
 
     foreach (range(1, 3) as $round) {
         $space = Space::factory()->create();
         $startAt = (string) (microtime(true) + 4);
 
-        $results = Process::concurrently(function (Pool $pool) use ($attempts, $space, $startAt) {
+        $results = Process::concurrently(function (Pool $pool) use ($attempts, $space, $userId, $startAt) {
             foreach (range(1, $attempts) as $i) {
                 $pool->env([
                     'APP_ENV' => 'testing',
                     'DB_DATABASE' => config('database.connections.mysql.database'),
-                ])->command([PHP_BINARY, __DIR__.'/create-booking.php', $space->gym_id, $space->id, $startAt]);
+                ])->command([PHP_BINARY, __DIR__.'/create-booking.php', $space->gym_id, $space->id, $userId, $startAt]);
             }
         });
 

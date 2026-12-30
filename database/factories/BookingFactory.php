@@ -6,6 +6,7 @@ namespace Database\Factories;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
+use App\Models\GymMember;
 use App\Models\Space;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
@@ -18,7 +19,7 @@ class BookingFactory extends Factory
 
         return [
             'space_id' => Space::factory(),
-            'user_id' => fake()->uuid(),
+            'user_id' => fn () => GymMember::factory()->create()->user_id,
             'starts_at' => $startsAt,
             'ends_at' => $startsAt->copy()->addHour(),
             'status' => BookingStatus::Confirmed,

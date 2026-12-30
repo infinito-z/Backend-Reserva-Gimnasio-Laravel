@@ -21,6 +21,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Documentación OpenAPI con interfaz interactiva en `/docs/index.html`.
 - Gimnasios: cada uno se identifica en la URL y tiene su zona horaria. `GET /api/gyms/{gym}` devuelve sus datos públicos.
 - Comando `php artisan gym:create` para dar de alta un gimnasio, y dos gimnasios de ejemplo.
+- Personas y roles por gimnasio: socio, instructor, recepción y administrador. Solo reserva quien pertenece al gimnasio.
 
 ### Cambiado
 

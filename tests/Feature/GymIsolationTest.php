@@ -21,7 +21,9 @@ beforeEach(function () {
     $this->travelTo('2027-03-01 12:00:00');
 
     $this->norte = useGym('norte');
+    joinGym(userId: MEMBER_ID);
     $this->central = useGym('central');
+    joinGym(userId: MEMBER_ID);
     $this->space = Space::factory()->create(['name' => 'Box']);
     $this->booking = Booking::factory()->for($this->space)->create([
         'user_id' => MEMBER_ID,
@@ -86,17 +88,18 @@ it('ignora un gimnasio enviado en los datos', function () {
     $this->assertDatabaseHas('spaces', ['name' => 'Nueva', 'gym_id' => $this->norte->id]);
 });
 
-it('la base de datos rechaza una reserva que mezcla gimnasios', function () {
-    DB::table('bookings')->insert([
+it('la base de datos rechaza una reserva que mezcla gimnasios', function (Closure $data, string $constraint) {
+    expect(fn () => DB::table('bookings')->insert([
         'id' => Str::uuid7(),
-        'gym_id' => $this->norte->id,
-        'space_id' => $this->space->id,
-        'user_id' => MEMBER_ID,
+        ...$data->call($this),
         'starts_at' => '2027-03-05 14:00',
         'ends_at' => '2027-03-05 15:00',
         'status' => 'CONFIRMED',
-    ]);
-})->throws(QueryException::class, 'foreign key constraint fails');
+    ]))->toThrow(QueryException::class, $constraint);
+})->with([
+    'espacio ajeno' => [fn () => ['gym_id' => $this->norte->id, 'space_id' => $this->space->id, 'user_id' => MEMBER_ID], 'bookings_gym_id_space_id_foreign'],
+    'persona ajena' => [fn () => ['gym_id' => $this->central->id, 'space_id' => $this->space->id, 'user_id' => User::factory()->create()->id], 'bookings_gym_id_user_id_foreign'],
+]);
 
 it('falla al consultar o crear sin un gimnasio actual', function (Closure $operation) {
     app()->forgetInstance(CurrentGym::class);
