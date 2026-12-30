@@ -62,6 +62,7 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 
 | Comando | Qué hace |
 |---|---|
+| `php artisan gym:create "Mi Gimnasio"` | Da de alta un gimnasio; admite `--slug` y `--timezone` |
 | `composer test` | Ejecuta las pruebas en la base `gimnasio_test`; requiere MySQL en marcha |
 | `composer lint` | Revisa el formato con Pint |
 | `composer format` | Corrige el formato |
