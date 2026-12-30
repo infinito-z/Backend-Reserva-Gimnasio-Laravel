@@ -22,10 +22,12 @@ API REST para gestionar los espacios y las reservas de varios gimnasios, cada un
 
 ```bash
 composer setup
-php artisan serve
+composer serve
 ```
 
 `composer setup` instala dependencias, crea `.env`, levanta MySQL y ejecuta las migraciones. La API queda en `http://localhost:8000`.
+
+`composer serve` activa opcache. Sin él, como con `php artisan serve` en una instalación por defecto, cada petición tarda cerca de medio segundo y el calendario puede superar el tiempo de espera.
 
 MySQL usa el puerto **3307** para no chocar con una instalación local. Se cambia con `DB_PORT` en `.env`.
 

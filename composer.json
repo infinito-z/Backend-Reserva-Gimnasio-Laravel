@@ -39,6 +39,10 @@
         }
     },
     "scripts": {
+        "serve": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php -d zend_extension=opcache -d opcache.enable=1 -S localhost:8000 -t public public/index.php"
+        ],
         "setup": [
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
