@@ -27,6 +27,8 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Unirse a un gimnasio como socio, con el correo confirmado, e invitar personal por correo.
 - Listar personas, cambiar su rol y suspenderlas en un gimnasio, que siempre conserva al menos un administrador.
 - `GET /api/gyms/{gym}/bookings/mine` con las reservas propias.
+- Comandos `gym:invite`, para el primer administrador de un gimnasio, y `platform:admin`, para quien administra la plataforma.
+- Cuentas de ejemplo para desarrollo, una por rol.
 
 ### Cambiado
 

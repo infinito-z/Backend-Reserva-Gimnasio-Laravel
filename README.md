@@ -37,7 +37,21 @@ En el `.env.local` del frontend:
 VITE_API_BASE_URL=http://localhost:8000/api
 ```
 
-Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALLOWED_ORIGINS`.
+Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALLOWED_ORIGINS` y cambia `FRONTEND_URL`, que se usa en los enlaces de los correos.
+
+## Cuentas de ejemplo
+
+`php artisan migrate:fresh --seed` borra la base local y la carga con dos gimnasios y estas cuentas, todas con la contraseña `password`. No se crean fuera de desarrollo.
+
+| Correo | Rol |
+|---|---|
+| `admin@central.test` | Administrador de Gimnasio Central |
+| `recepcion@central.test` | Recepción de Gimnasio Central |
+| `instructor@central.test` | Instructor en Central y socio en Norte |
+| `socio@central.test`, `socia@central.test` | Socios de Gimnasio Central |
+| `admin@norte.test` | Administrador de Gimnasio Norte |
+
+En desarrollo, los correos se escriben en `storage/logs/laravel.log`.
 
 ## Endpoints
 
@@ -79,6 +93,8 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 | Comando | Qué hace |
 |---|---|
 | `php artisan gym:create "Mi Gimnasio"` | Da de alta un gimnasio; admite `--slug` y `--timezone` |
+| `php artisan gym:invite mi-gimnasio correo@ejemplo.com` | Invita por correo a su primer administrador; admite `--role` |
+| `php artisan platform:admin correo@ejemplo.com` | Da el permiso de administrar la plataforma; pide la contraseña si crea la cuenta |
 | `composer test` | Ejecuta las pruebas en la base `gimnasio_test`; requiere MySQL en marcha |
 | `composer lint` | Revisa el formato con Pint |
 | `composer format` | Corrige el formato |

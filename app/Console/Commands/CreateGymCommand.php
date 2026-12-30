@@ -49,6 +49,8 @@ class CreateGymCommand extends Command
 
         $this->info("Gimnasio creado: {$gym->name} ({$gym->slug})");
 
+        $this->line("Invita a su administrador: php artisan gym:invite {$gym->slug} correo@ejemplo.com");
+
         return self::SUCCESS;
     }
 }
