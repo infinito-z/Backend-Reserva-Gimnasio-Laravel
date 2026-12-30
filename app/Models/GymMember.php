@@ -45,6 +45,12 @@ class GymMember extends Model
     }
 
     /** @param Builder<GymMember> $query */
+    public function scopeStaff(Builder $query): void
+    {
+        $query->where('role', '!=', GymRole::Member);
+    }
+
+    /** @param Builder<GymMember> $query */
     public function scopeActive(Builder $query): void
     {
         $query->whereNull('suspended_at');

@@ -8,9 +8,9 @@ use App\Actions\CancelBooking;
 use App\Actions\FindAvailableSpaces;
 use App\Enums\BookingStatus;
 use App\Exceptions\BusinessRuleException;
+use App\Filament\Gym\MemberSelect;
 use App\Filament\RunsBusinessActions;
 use App\Models\Booking;
-use App\Models\GymMember;
 use App\Models\Space;
 use App\Support\CurrentGym;
 use BackedEnum;
@@ -60,14 +60,7 @@ class BookingResource extends Resource
     public static function form(Schema $schema): Schema
     {
         return $schema->columns(2)->components([
-            Select::make('user_id')
-                ->label('Persona')
-                ->required()
-                ->searchable()
-                ->searchPrompt('Escribe un nombre o correo')
-                ->getSearchResultsUsing(fn (string $search): array => self::searchMembers($search))
-                ->getOptionLabelUsing(fn (string $value): ?string => GymMember::active()->with('user')->firstWhere('user_id', $value)?->user->name)
-                ->columnSpanFull(),
+            MemberSelect::make('user_id')->columnSpanFull(),
             DateTimePicker::make('starts_at')
                 ->label('Inicio')
                 ->required()
@@ -146,18 +139,6 @@ class BookingResource extends Resource
     public static function timezone(): string
     {
         return app(CurrentGym::class)->get()->timezone;
-    }
-
-    /** @return array<string, string> */
-    private static function searchMembers(string $search): array
-    {
-        return GymMember::active()
-            ->with('user')
-            ->whereHas('user', fn (Builder $query) => $query->whereAny(['name', 'email'], 'like', "%{$search}%"))
-            ->limit(20)
-            ->get()
-            ->mapWithKeys(fn (GymMember $member): array => [$member->user_id => "{$member->user->name} ({$member->user->email})"])
-            ->all();
     }
 
     /** @return array<string, string> */

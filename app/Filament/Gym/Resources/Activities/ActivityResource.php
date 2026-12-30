@@ -36,7 +36,7 @@ class ActivityResource extends Resource
 
     protected static ?string $navigationLabel = 'Registro';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 8;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
