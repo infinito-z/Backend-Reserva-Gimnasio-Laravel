@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * Pertenencia de una persona a un gimnasio, con su rol en él.
  *
  * @property GymRole $role
+ * @property-read Gym $gym
+ * @property-read User $user
  */
 #[Fillable(['user_id', 'role', 'suspended_at'])]
 class GymMember extends Model

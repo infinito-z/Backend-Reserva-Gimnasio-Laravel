@@ -3,9 +3,11 @@
 use App\Exceptions\ValidationErrorResponse;
 use App\Http\Controllers\HealthController;
 use App\Http\Middleware\SetCurrentGym;
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
+use Illuminate\Http\Exceptions\ThrottleRequestsException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Validation\ValidationException;
@@ -28,4 +30,8 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->render(fn (ValidationException $e) => ValidationErrorResponse::from($e));
         // El mensaje por defecto expone el nombre interno del modelo.
         $exceptions->render(fn (NotFoundHttpException $e) => response()->json(['message' => 'Recurso no encontrado'], 404));
+        $exceptions->render(fn (AuthenticationException $e) => response()->json(['message' => 'Inicia sesión para continuar'], 401));
+        $exceptions->render(fn (ThrottleRequestsException $e) => response()->json(
+            ['message' => 'Demasiados intentos. Espera un minuto y vuelve a probar'], 429, $e->getHeaders(),
+        ));
     })->create();

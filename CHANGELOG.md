@@ -22,6 +22,8 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Gimnasios: cada uno se identifica en la URL y tiene su zona horaria. `GET /api/gyms/{gym}` devuelve sus datos públicos.
 - Comando `php artisan gym:create` para dar de alta un gimnasio, y dos gimnasios de ejemplo.
 - Personas y roles por gimnasio: socio, instructor, recepción y administrador. Solo reserva quien pertenece al gimnasio.
+- Cuentas: registro, inicio y cierre de sesión con tokens que vencen a los 7 días, y límite de intentos por correo e IP.
+- Confirmación del correo y recuperación de contraseña, sin revelar qué cuentas existen. Los enlaces usan `FRONTEND_URL`.
 
 ### Cambiado
 
