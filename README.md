@@ -85,6 +85,10 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 | GET | `/api/gyms/{gym}/spaces/available?startDateTime=...&endDateTime=...&type=...` | Espacios libres en un período; `type` es opcional |
 | POST | `/api/gyms/{gym}/spaces` | Crear un espacio |
 | DELETE | `/api/gyms/{gym}/spaces/{id}` | Desactivar un espacio |
+| GET | `/api/gyms/{gym}/schedule?from=...&to=...` | Calendario: clases, inscripciones propias y espacios ocupados; hasta 31 días |
+| POST | `/api/gyms/{gym}/sessions/{id}/enrollments` | Inscribirse en una clase o entrar a su lista de espera |
+| GET | `/api/gyms/{gym}/enrollments/mine` | Inscripciones propias |
+| DELETE | `/api/gyms/{gym}/enrollments/{id}` | Cancelar una inscripción |
 | POST | `/api/gyms/{gym}/bookings` | Crear una reserva |
 | GET | `/api/gyms/{gym}/bookings/mine` | Reservas propias |
 | GET | `/api/gyms/{gym}/bookings/{id}` | Consultar una reserva |
@@ -98,6 +102,7 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 | `php artisan gym:create "Mi Gimnasio"` | Da de alta un gimnasio; admite `--slug` y `--timezone` |
 | `php artisan gym:invite mi-gimnasio correo@ejemplo.com` | Invita por correo a su primer administrador; admite `--role` |
 | `php artisan platform:admin correo@ejemplo.com` | Da el permiso de administrar la plataforma; pide la contraseña si crea la cuenta |
+| `php artisan classes:generate` | Publica las clases de las próximas 4 semanas; el programador de tareas lo ejecuta cada hora |
 | `composer test` | Ejecuta las pruebas en la base `gimnasio_test`; requiere MySQL en marcha |
 | `composer lint` | Revisa el formato con Pint |
 | `composer format` | Corrige el formato |
@@ -118,22 +123,37 @@ Las peticiones llevan `Authorization: Bearer <token>`. Sin sesión solo se acced
 
 | Acción | Socio | Instructor | Recepción | Administrador |
 |---|---|---|---|---|
-| Ver espacios y disponibilidad | Sí | Sí | Sí | Sí |
-| Reservar, ver y cancelar lo propio | Sí | Sí | Sí | Sí |
-| Reservar, ver y cancelar por otro | No | No | Sí | Sí |
+| Ver espacios, disponibilidad y clases | Sí | Sí | Sí | Sí |
+| Reservar, inscribirse, ver y cancelar lo propio | Sí | Sí | Sí | Sí |
+| Reservar, inscribir, ver y cancelar por otro | No | No | Sí | Sí |
+| Cancelar una clase o cambiar su instructor en una fecha | No | No | Sí | Sí |
+| Definir tipos de clase y horario semanal | No | No | No | Sí |
 | Listar personas y suspender socios | No | No | Sí | Sí |
 | Suspender personal | No | No | No | Sí |
 | Crear, editar y desactivar espacios | No | No | No | Sí |
 | Invitar personal y cambiar roles | No | No | No | Sí |
 | Ver el registro de actividad | No | No | No | Sí |
 
-Quien no pertenece al gimnasio recibe `404`; quien pertenece y no tiene permiso, `403`. `PermissionsTest` prueba cada celda.
+Quien no pertenece al gimnasio recibe `404`; quien pertenece y no tiene permiso, `403`. `PermissionsTest` prueba las acciones de la API y `tests/Feature/Panels`, las que solo están en el panel.
+
+## Clases
+
+- **Tipo de clase** (`ClassType`): nombre, descripción, duración y dificultad.
+- **Horario semanal** (`ClassSchedule`): día, hora, espacio, instructor y cupos. No se edita: se termina y se crea otro. Solo se puede cambiar el instructor.
+- **Sesión** (`ClassSession`): cada fecha. `classes:generate` las crea con 4 semanas de anticipación, en la hora local del gimnasio.
+- **Inscripción** (`Enrollment`): con cupo o en la lista de espera.
+
+`FindOccupiedPeriods` es la única respuesta a si un espacio está libre: reúne reservas, sesiones y fechas futuras de los horarios que aún no tienen sesión.
+
+Quien ocupa un espacio debe bloquearlo primero (`Space::lockForUpdate()`), y quien cambia inscripciones, la sesión. Ese bloqueo debe ser la primera consulta de la transacción. `tests/Concurrency` lo prueba con procesos simultáneos.
+
+En producción, el [programador de tareas de Laravel](https://laravel.com/docs/scheduling#running-the-scheduler) debe estar en marcha; sin él, no se publican clases nuevas.
 
 ## Paneles
 
 | Dirección | Para quién | Qué permite |
 |---|---|---|
-| `/panel` | Recepción y administración de un gimnasio | Reservas, personas y espacios de su gimnasio; administración ve además el registro de actividad |
+| `/panel` | Recepción y administración de un gimnasio | Clases, inscripciones, reservas, personas y espacios de su gimnasio; administración ve además el registro de actividad |
 | `/plataforma` | Quien administra la plataforma | Crear, suspender y consultar gimnasios, e invitar a su personal |
 
 Están hechos con Filament y usan las mismas acciones y policies que la API. Tienen su propia sesión, con cookie, distinta de los tokens del frontend.
