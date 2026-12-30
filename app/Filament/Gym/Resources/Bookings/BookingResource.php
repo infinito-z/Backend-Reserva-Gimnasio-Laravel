@@ -90,7 +90,7 @@ class BookingResource extends Resource
                 ->label('Espacio disponible')
                 ->required()
                 ->options(fn (Get $get): array => self::availableSpaces($get('starts_at'), (int) $get('minutes')))
-                ->placeholder(fn (Get $get): string => $get('starts_at') ? 'Elige un espacio' : 'Primero elige el inicio')
+                ->placeholder('Según el inicio y la duración')
                 ->noOptionsMessage('No hay espacios disponibles en ese horario')
                 ->native(false)
                 ->columnSpanFull(),

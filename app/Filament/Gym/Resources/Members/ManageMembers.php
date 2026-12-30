@@ -16,6 +16,8 @@ class ManageMembers extends ManageRecords
 {
     protected static string $resource = MemberResource::class;
 
+    protected static ?string $title = 'Personas';
+
     protected function getHeaderActions(): array
     {
         return [

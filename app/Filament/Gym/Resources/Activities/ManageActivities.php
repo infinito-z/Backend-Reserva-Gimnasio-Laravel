@@ -9,4 +9,6 @@ use Filament\Resources\Pages\ManageRecords;
 class ManageActivities extends ManageRecords
 {
     protected static string $resource = ActivityResource::class;
+
+    protected static ?string $title = 'Registro de actividad';
 }

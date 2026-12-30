@@ -11,6 +11,8 @@ class ManageGyms extends ManageRecords
 {
     protected static string $resource = GymResource::class;
 
+    protected static ?string $title = 'Gimnasios';
+
     protected function getHeaderActions(): array
     {
         return [

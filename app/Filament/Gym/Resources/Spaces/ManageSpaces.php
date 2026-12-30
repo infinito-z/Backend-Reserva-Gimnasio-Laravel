@@ -16,6 +16,8 @@ class ManageSpaces extends ManageRecords
 
     protected static string $resource = SpaceResource::class;
 
+    protected static ?string $title = 'Espacios';
+
     protected function getHeaderActions(): array
     {
         return [

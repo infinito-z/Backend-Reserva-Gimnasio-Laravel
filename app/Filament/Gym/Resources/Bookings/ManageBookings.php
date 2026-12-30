@@ -17,6 +17,8 @@ class ManageBookings extends ManageRecords
 
     protected static string $resource = BookingResource::class;
 
+    protected static ?string $title = 'Reservas';
+
     protected function getHeaderActions(): array
     {
         return [
