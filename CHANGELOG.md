@@ -38,6 +38,9 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - `GET /api/gyms/{gym}/schedule`: clases, inscripciones propias y espacios ocupados de un período, en una petición.
 - Panel del gimnasio: clases, inscripciones, horario semanal y tipos de clase. Recepción inscribe personas, cancela una fecha o cambia su instructor; administración define el horario.
 - Clases de ejemplo para desarrollo.
+- Membresías: planes con precio, duración y límite semanal, renovación, congelamiento y anulación. `GET /api/gyms/{gym}/plans` y `GET /api/gyms/{gym}/memberships/mine` las consultan.
+- Pagos en recepción con efectivo, Yape, Plin o transferencia. Se guardan en céntimos y un número de operación no se repite.
+- Panel del gimnasio: planes y membresías. Recepción cobra, renueva y congela; administración define los planes y anula pagos.
 
 ### Cambiado
 
@@ -49,3 +52,5 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - `email-validator` y `commonmark` actualizados por vulnerabilidades conocidas.
 - Se requiere la extensión `intl` de PHP.
 - Un espacio con clases no se puede reservar a esas horas, ni desactivar, ni quedar con menos capacidad que sus cupos.
+- **Incompatible:** un socio necesita una membresía vigente en la fecha que quiere reservar. El personal no la necesita.
+- Un cupo liberado también salta a quien no tiene membresía para ese día.

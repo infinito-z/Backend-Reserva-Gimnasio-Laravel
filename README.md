@@ -10,7 +10,9 @@ API REST para gestionar los espacios y las reservas de varios gimnasios, cada un
 - [x] Contrato verificado contra la API .NET
 - [x] Datos separados por gimnasio
 - [x] Cuentas, roles y permisos
-- [ ] Paneles de administración
+- [x] Paneles de administración
+- [x] Clases con cupos y lista de espera
+- [x] Membresías y pagos en recepción
 
 ## Requisitos
 
@@ -50,7 +52,8 @@ Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALL
 | `admin@central.test` | Administrador de Gimnasio Central |
 | `recepcion@central.test` | Recepción de Gimnasio Central |
 | `instructor@central.test` | Instructor en Central y socio en Norte |
-| `socio@central.test`, `socia@central.test` | Socios de Gimnasio Central |
+| `socia@central.test` | Socia de Gimnasio Central, con membresía vigente |
+| `socio@central.test` | Socio de Gimnasio Central, con la membresía vencida |
 | `admin@norte.test` | Administrador de Gimnasio Norte |
 | `plataforma@demo.test` | Administra la plataforma |
 
@@ -89,6 +92,8 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 | POST | `/api/gyms/{gym}/sessions/{id}/enrollments` | Inscribirse en una clase o entrar a su lista de espera |
 | GET | `/api/gyms/{gym}/enrollments/mine` | Inscripciones propias |
 | DELETE | `/api/gyms/{gym}/enrollments/{id}` | Cancelar una inscripción |
+| GET | `/api/gyms/{gym}/plans` | Planes a la venta |
+| GET | `/api/gyms/{gym}/memberships/mine` | Membresías propias |
 | POST | `/api/gyms/{gym}/bookings` | Crear una reserva |
 | GET | `/api/gyms/{gym}/bookings/mine` | Reservas propias |
 | GET | `/api/gyms/{gym}/bookings/{id}` | Consultar una reserva |
@@ -124,11 +129,14 @@ Las peticiones llevan `Authorization: Bearer <token>`. Sin sesión solo se acced
 | Acción | Socio | Instructor | Recepción | Administrador |
 |---|---|---|---|---|
 | Ver espacios, disponibilidad y clases | Sí | Sí | Sí | Sí |
-| Reservar, inscribirse, ver y cancelar lo propio | Sí | Sí | Sí | Sí |
+| Reservar, inscribirse, ver y cancelar lo propio | Con membresía | Sí | Sí | Sí |
 | Reservar, inscribir, ver y cancelar por otro | No | No | Sí | Sí |
 | Cancelar una clase o cambiar su instructor en una fecha | No | No | Sí | Sí |
 | Definir tipos de clase y horario semanal | No | No | No | Sí |
 | Listar personas y suspender socios | No | No | Sí | Sí |
+| Registrar pagos, congelar y reanudar membresías | No | No | Sí | Sí |
+| Anular una membresía y su pago | No | No | No | Sí |
+| Definir los planes | No | No | No | Sí |
 | Suspender personal | No | No | No | Sí |
 | Crear, editar y desactivar espacios | No | No | No | Sí |
 | Invitar personal y cambiar roles | No | No | No | Sí |
@@ -149,11 +157,24 @@ Quien ocupa un espacio debe bloquearlo primero (`Space::lockForUpdate()`), y qui
 
 En producción, el [programador de tareas de Laravel](https://laravel.com/docs/scheduling#running-the-scheduler) debe estar en marcha; sin él, no se publican clases nuevas.
 
+## Membresías
+
+- **Plan** (`MembershipPlan`): precio, duración en días o meses y límite semanal opcional. Cambiarlo no altera lo ya pagado.
+- **Membresía** (`Membership`): un período pagado, con sus fechas inclusive en la hora del gimnasio. Renovar crea otra a continuación.
+- **Congelamiento** (`MembershipFreeze`): días que no corren. Se suman al vencimiento y mueven las renovaciones que sigan.
+- **Pago** (`Payment`): en céntimos (`Money`). Un número de operación no se repite en el mismo medio de pago. No se borra: se anula junto con su membresía.
+
+Un socio necesita una membresía que cubra la fecha de la clase o reserva; el personal no. El límite semanal suma clases y espacios de lunes a domingo, y esperar un cupo cuenta hasta que la clase empieza. `EnsureCanReserve` lo revisa dentro de la transacción que reserva.
+
+Si un día deja de estar cubierto, por congelar, reanudar o anular, lo reservado ese día se cancela y sus cupos pasan a la lista de espera. Un gimnasio sin planes no puede recibir reservas de socios.
+
+El orden de los bloqueos es siempre el mismo: primero el espacio o la sesión y luego la persona (`LockActiveMember`).
+
 ## Paneles
 
 | Dirección | Para quién | Qué permite |
 |---|---|---|
-| `/panel` | Recepción y administración de un gimnasio | Clases, inscripciones, reservas, personas y espacios de su gimnasio; administración ve además el registro de actividad |
+| `/panel` | Recepción y administración de un gimnasio | Clases, inscripciones, reservas, membresías, pagos, personas y espacios de su gimnasio; administración ve además el registro de actividad |
 | `/plataforma` | Quien administra la plataforma | Crear, suspender y consultar gimnasios, e invitar a su personal |
 
 Están hechos con Filament y usan las mismas acciones y policies que la API. Tienen su propia sesión, con cookie, distinta de los tokens del frontend.
