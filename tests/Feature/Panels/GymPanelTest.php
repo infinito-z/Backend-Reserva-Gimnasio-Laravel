@@ -111,6 +111,15 @@ it('recepción suspende socios, pero no cambia roles, no invita ni suspende pers
     expect($member->refresh()->isSuspended())->toBeFalse();
 });
 
+it('muestra las fechas en la zona horaria del gimnasio', function () {
+    actingInPanel(GymRole::Reception);
+    $member = joinGym();
+    // Las 23:00 del 29 en Lima ya son el 30 en UTC.
+    $member->forceFill(['created_at' => '2026-12-30 04:00:00'])->save();
+
+    Livewire::test(ManageMembers::class)->assertTableColumnFormattedStateSet('created_at', '29/12/2026', $member);
+});
+
 it('administración cambia roles e invita personal', function () {
     Notification::fake();
     actingInPanel(GymRole::Admin);

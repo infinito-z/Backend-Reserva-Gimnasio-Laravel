@@ -68,7 +68,9 @@ class GymResource extends Resource
                 TextColumn::make('name')->label('Nombre')->searchable()->sortable(),
                 TextColumn::make('slug')->label('Identificador')->searchable(),
                 TextColumn::make('members_count')->label('Personas')->counts('members')->sortable(),
-                TextColumn::make('created_at')->label('Alta')->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->label('Alta')->date('d/m/Y')
+                    ->timezone(fn (Gym $record): string => $record->timezone)
+                    ->sortable(),
                 IconColumn::make('is_active')->label('Activo')->boolean(),
             ])
             ->filters([TernaryFilter::make('is_active')->label('Activos')])

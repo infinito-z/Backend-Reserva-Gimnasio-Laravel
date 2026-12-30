@@ -9,6 +9,7 @@ use App\Actions\SuspendMember;
 use App\Enums\GymRole;
 use App\Filament\RunsBusinessActions;
 use App\Models\GymMember;
+use App\Support\CurrentGym;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
@@ -54,7 +55,9 @@ class MemberResource extends Resource
                 TextColumn::make('suspended_at')->label('Acceso')->badge()
                     ->getStateUsing(fn (GymMember $record): string => $record->isSuspended() ? 'Suspendido' : 'Activo')
                     ->color(fn (string $state): string => $state === 'Activo' ? 'success' : 'danger'),
-                TextColumn::make('created_at')->label('Desde')->date('d/m/Y')->sortable(),
+                TextColumn::make('created_at')->label('Desde')->date('d/m/Y')
+                    ->timezone(app(CurrentGym::class)->get()->timezone)
+                    ->sortable(),
             ])
             ->filters([
                 SelectFilter::make('role')->label('Rol')->options(GymRole::class),
