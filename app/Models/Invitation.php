@@ -6,7 +6,9 @@ namespace App\Models;
 
 use App\Enums\GymRole;
 use App\Models\Concerns\BelongsToGym;
+use App\Models\Concerns\RecordsActivity;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Model;
@@ -18,9 +20,15 @@ use Illuminate\Database\Eloquent\Model;
  * @property-read Gym $gym
  */
 #[Fillable(['email', 'role', 'token_hash', 'expires_at', 'accepted_at'])]
+#[Hidden(['token_hash'])]
 class Invitation extends Model
 {
-    use BelongsToGym, HasUuids;
+    use BelongsToGym, HasUuids, RecordsActivity;
+
+    public function activityLabel(): string
+    {
+        return $this->email;
+    }
 
     public static function hashToken(string $token): string
     {

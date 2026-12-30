@@ -30,6 +30,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Comandos `gym:invite`, para el primer administrador de un gimnasio, y `platform:admin`, para quien administra la plataforma.
 - Cuentas de ejemplo para desarrollo, una por rol.
 - `composer serve`: levanta la API local con opcache, unas 20 veces más rápida.
+- Registro de quién crea, cambia o cancela reservas, espacios, personas, invitaciones y gimnasios, con el valor anterior y el nuevo.
 
 ### Cambiado
 
@@ -38,3 +39,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - La base local debe recrearse con `php artisan migrate:fresh --seed`.
 - **Incompatible:** los espacios y las reservas requieren sesión y pertenecer al gimnasio, y cada rol tiene sus permisos.
 - `userId` es opcional al reservar: por defecto, la reserva es de quien la pide. Solo recepción y administración reservan por otra persona.
+- `email-validator` y `commonmark` actualizados por vulnerabilidades conocidas.

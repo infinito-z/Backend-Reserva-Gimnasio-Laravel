@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\GymFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,7 +19,7 @@ use Illuminate\Database\Eloquent\Model;
 class Gym extends Model
 {
     /** @use HasFactory<GymFactory> */
-    use HasFactory, HasUuids;
+    use HasFactory, HasUuids, RecordsActivity;
 
     /** Formato del identificador que aparece en la URL. */
     public const SLUG_PATTERN = '[a-z0-9]+(?:-[a-z0-9]+)*';
@@ -28,6 +29,11 @@ class Gym extends Model
         'timezone' => 'America/Lima',
         'is_active' => true,
     ];
+
+    public function activityLabel(): string
+    {
+        return $this->name;
+    }
 
     /** @param Builder<Gym> $query */
     public function scopeActive(Builder $query): void

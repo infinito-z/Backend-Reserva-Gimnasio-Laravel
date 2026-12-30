@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\SpaceType;
 use App\Models\Concerns\BelongsToGym;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\SpaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,7 +22,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Space extends Model
 {
     /** @use HasFactory<SpaceFactory> */
-    use BelongsToGym, HasFactory, HasUuids;
+    use BelongsToGym, HasFactory, HasUuids, RecordsActivity;
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -33,6 +34,11 @@ class Space extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return $this->name;
     }
 
     /** @param Builder<Space> $query */

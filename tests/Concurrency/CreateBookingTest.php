@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Activity;
 use App\Models\Booking;
 use App\Models\Gym;
 use App\Models\GymMember;
@@ -12,6 +13,7 @@ beforeEach(fn () => useGym());
 
 // Los otros procesos solo ven datos confirmados, así que aquí no hay transacción que revertir.
 afterEach(function () {
+    Activity::query()->delete();
     Booking::query()->delete();
     Space::query()->delete();
     GymMember::query()->delete();

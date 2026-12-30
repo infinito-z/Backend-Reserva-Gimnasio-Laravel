@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\GymRole;
 use App\Models\Concerns\BelongsToGym;
+use App\Models\Concerns\RecordsActivity;
 use Database\Factories\GymMemberFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,7 +26,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class GymMember extends Model
 {
     /** @use HasFactory<GymMemberFactory> */
-    use BelongsToGym, HasFactory, HasUuids;
+    use BelongsToGym, HasFactory, HasUuids, RecordsActivity;
 
     /** @var array<string, mixed> */
     protected $attributes = [
@@ -36,6 +37,11 @@ class GymMember extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function activityLabel(): string
+    {
+        return (string) $this->user()->value('name');
     }
 
     /** @param Builder<GymMember> $query */
