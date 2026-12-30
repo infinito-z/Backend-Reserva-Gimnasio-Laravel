@@ -32,6 +32,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - `composer serve`: levanta la API local con opcache, unas 20 veces más rápida.
 - Registro de quién crea, cambia o cancela reservas, espacios, personas, invitaciones y gimnasios, con el valor anterior y el nuevo.
 - Panel del gimnasio en `/panel`: recepción y administración manejan reservas, personas y espacios sin usar la API.
+- Panel de la plataforma en `/plataforma`: crear, suspender y consultar gimnasios, e invitar a su personal.
 
 ### Cambiado
 
@@ -41,3 +42,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - **Incompatible:** los espacios y las reservas requieren sesión y pertenecer al gimnasio, y cada rol tiene sus permisos.
 - `userId` es opcional al reservar: por defecto, la reserva es de quien la pide. Solo recepción y administración reservan por otra persona.
 - `email-validator` y `commonmark` actualizados por vulnerabilidades conocidas.
+- Se requiere la extensión `intl` de PHP.
