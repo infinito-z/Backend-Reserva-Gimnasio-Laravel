@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Enums\GymRole;
 use App\Enums\SpaceType;
 use App\Models\Booking;
 use Illuminate\Support\Facades\Route;
@@ -8,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 // Evita que la documentación se desactualice sin que nadie lo note.
 beforeEach(function () {
     useGym();
+    actingInGym(GymRole::Admin);
     $this->spec = json_decode(file_get_contents(public_path('docs/openapi.json')), true, flags: JSON_THROW_ON_ERROR);
 });
 

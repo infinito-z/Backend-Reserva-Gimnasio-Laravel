@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Support;
 
+use App\Enums\GymRole;
 use App\Models\Gym;
+use App\Models\GymMember;
 use Closure;
 use LogicException;
 
@@ -18,9 +20,23 @@ class CurrentGym
 {
     private ?Gym $gym = null;
 
+    private ?GymMember $member = null;
+
     public function set(Gym $gym): void
     {
         $this->gym = $gym;
+        $this->member = null;
+    }
+
+    /** Persona que hace la petición, dentro del gimnasio actual. */
+    public function setMember(GymMember $member): void
+    {
+        $this->member = $member;
+    }
+
+    public function role(): GymRole
+    {
+        return $this->member->role ?? throw new LogicException('No hay una persona definida en el gimnasio actual.');
     }
 
     public function get(): Gym
@@ -43,13 +59,13 @@ class CurrentGym
      */
     public function run(Gym $gym, Closure $callback): mixed
     {
-        $previous = $this->gym;
-        $this->gym = $gym;
+        [$previousGym, $previousMember] = [$this->gym, $this->member];
+        $this->set($gym);
 
         try {
             return $callback();
         } finally {
-            $this->gym = $previous;
+            [$this->gym, $this->member] = [$previousGym, $previousMember];
         }
     }
 }

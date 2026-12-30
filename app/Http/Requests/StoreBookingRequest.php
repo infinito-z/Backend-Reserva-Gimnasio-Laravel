@@ -21,7 +21,7 @@ class StoreBookingRequest extends FormRequest
     {
         return [
             'spaceId' => ['bail', 'required', 'uuid'],
-            'userId' => ['bail', 'required', 'uuid'],
+            'userId' => ['bail', 'nullable', 'uuid'],
             'startDateTime' => ['bail', 'required', 'date', 'after:now'],
             'endDateTime' => ['bail', 'required', 'date', 'after:startDateTime'],
             'notes' => ['bail', 'nullable', 'string', 'max:500'],
@@ -34,7 +34,6 @@ class StoreBookingRequest extends FormRequest
         return [
             'spaceId.required' => 'El ID del espacio es requerido',
             'spaceId.uuid' => 'El ID del espacio no es válido',
-            'userId.required' => 'El ID del usuario es requerido',
             'userId.uuid' => 'El ID del usuario no es válido',
             'startDateTime.required' => 'La fecha de inicio es requerida',
             'startDateTime.date' => 'La fecha de inicio no es válida',

@@ -1,5 +1,6 @@
 <?php
 
+use App\Enums\GymRole;
 use App\Models\Booking;
 use App\Models\Concerns\BelongsToGym;
 use App\Models\Gym;
@@ -15,15 +16,16 @@ const MEMBER_ID = '00000000-0000-0000-0000-000000000001';
 
 /*
  * "central" tiene un espacio con una reserva. "norte" intenta llegar a ellos.
+ * La persona es administradora de ambos: así, lo que falla es la separación de datos y no los permisos.
  * El gimnasio actual queda en "central" a propósito: si la URL no lo cambiara, las pruebas fallarían.
  */
 beforeEach(function () {
     $this->travelTo('2027-03-01 12:00:00');
 
     $this->norte = useGym('norte');
-    joinGym(userId: MEMBER_ID);
+    actingInGym(GymRole::Admin, MEMBER_ID);
     $this->central = useGym('central');
-    joinGym(userId: MEMBER_ID);
+    joinGym(GymRole::Admin, MEMBER_ID);
     $this->space = Space::factory()->create(['name' => 'Box']);
     $this->booking = Booking::factory()->for($this->space)->create([
         'user_id' => MEMBER_ID,
@@ -43,9 +45,9 @@ function boxBooking(string $spaceId): array
 }
 
 it('no encuentra datos de otro gimnasio', function (string $method, string $path) {
-    $path = strtr($path, ['{space}' => $this->space->id, '{booking}' => $this->booking->id]);
+    $path = strtr($path, ['{space}' => $this->space->id, '{booking}' => $this->booking->id, '{member}' => joinGym()->id]);
 
-    $this->json($method, "/api/gyms/norte/{$path}")
+    $this->json($method, "/api/gyms/norte/{$path}", $method === 'PUT' ? ['role' => 'instructor'] : [])
         ->assertNotFound()
         ->assertExactJson(['message' => 'Recurso no encontrado']);
 
@@ -56,6 +58,9 @@ it('no encuentra datos de otro gimnasio', function (string $method, string $path
     ['DELETE', 'spaces/{space}'],
     ['GET', 'bookings/{booking}'],
     ['DELETE', 'bookings/{booking}'],
+    ['PUT', 'members/{member}/role'],
+    ['PUT', 'members/{member}/suspension'],
+    ['DELETE', 'members/{member}/suspension'],
 ]);
 
 it('no lista datos de otro gimnasio', function (string $path) {
@@ -64,8 +69,16 @@ it('no lista datos de otro gimnasio', function (string $path) {
 })->with([
     'spaces',
     'spaces/available?startDateTime=2027-03-01T16:00:00Z&endDateTime=2027-03-01T17:00:00Z',
+    'bookings/mine',
     'bookings/user/'.MEMBER_ID,
 ]);
+
+it('no muestra a las personas de otro gimnasio', function () {
+    $email = joinGym()->user->email;
+
+    expect($this->getJson('/api/gyms/central/members')->assertOk()->json('*.email'))->toContain($email)
+        ->and($this->getJson('/api/gyms/norte/members')->assertOk()->json('*.email'))->not->toContain($email);
+});
 
 it('no reserva un espacio de otro gimnasio', function () {
     $this->postJson('/api/gyms/norte/bookings', [...boxBooking($this->space->id), 'startDateTime' => '2027-03-02T14:00:00Z', 'endDateTime' => '2027-03-02T15:00:00Z'])

@@ -1,5 +1,7 @@
 <?php
 
+use App\Enums\GymRole;
+
 /*
  * dotnet-responses.json contiene las respuestas reales de la API .NET, grabadas al ejecutar
  * estos pasos en orden sobre una base vacía. Aquí se repiten contra Laravel.
@@ -71,7 +73,8 @@ it('responde igual que la API .NET', function () {
     $steps = json_decode(file_get_contents(__DIR__.'/dotnet-responses.json'), true, flags: JSON_THROW_ON_ERROR);
     $ids = [];
     useGym();
-    joinGym(userId: '00000000-0000-0000-0000-000000000001');
+    // La API .NET no tenía sesiones; se compara con lo que ve un administrador.
+    actingInGym(GymRole::Admin, userId: '00000000-0000-0000-0000-000000000001');
 
     foreach ($steps as $step) {
         $path = strtr($step['path'], ['/api/Spaces' => '/api/gyms/central/spaces', '/api/Bookings' => '/api/gyms/central/bookings', ...$ids]);

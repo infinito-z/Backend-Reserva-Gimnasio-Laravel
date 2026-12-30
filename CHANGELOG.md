@@ -24,9 +24,14 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Personas y roles por gimnasio: socio, instructor, recepción y administrador. Solo reserva quien pertenece al gimnasio.
 - Cuentas: registro, inicio y cierre de sesión con tokens que vencen a los 7 días, y límite de intentos por correo e IP.
 - Confirmación del correo y recuperación de contraseña, sin revelar qué cuentas existen. Los enlaces usan `FRONTEND_URL`.
+- Unirse a un gimnasio como socio, con el correo confirmado, e invitar personal por correo.
+- Listar personas, cambiar su rol y suspenderlas en un gimnasio, que siempre conserva al menos un administrador.
+- `GET /api/gyms/{gym}/bookings/mine` con las reservas propias.
 
 ### Cambiado
 
 - **Incompatible:** los espacios y las reservas pertenecen a un gimnasio y sus rutas están bajo `/api/gyms/{gym}`. Se retiran `/api/spaces`, `/api/bookings` y sus variantes con mayúscula.
 - El nombre de un espacio es único dentro de su gimnasio, no en todo el sistema.
 - La base local debe recrearse con `php artisan migrate:fresh --seed`.
+- **Incompatible:** los espacios y las reservas requieren sesión y pertenecer al gimnasio, y cada rol tiene sus permisos.
+- `userId` es opcional al reservar: por defecto, la reserva es de quien la pide. Solo recepción y administración reservan por otra persona.

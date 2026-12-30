@@ -5,7 +5,10 @@ use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\GymController;
+use App\Http\Controllers\InvitationController;
+use App\Http\Controllers\MemberController;
 use App\Http\Controllers\SpaceController;
+use App\Http\Middleware\EnsureGymMember;
 use App\Http\Middleware\SetCurrentGym;
 use App\Models\Gym;
 use Illuminate\Support\Facades\Route;
@@ -24,21 +27,40 @@ Route::prefix('auth')->group(function (): void {
     });
 });
 
+Route::controller(InvitationController::class)->prefix('invitations/{token}')->group(function (): void {
+    Route::get('/', 'show');
+    Route::post('/accept', 'accept')->middleware('auth:sanctum');
+});
+
 Route::prefix('gyms/{gym}')->where(['gym' => Gym::SLUG_PATTERN])->middleware(SetCurrentGym::class)->group(function (): void {
     Route::get('/', [GymController::class, 'show']);
+    Route::post('/join', [MemberController::class, 'join'])->middleware('auth:sanctum');
 
-    Route::controller(SpaceController::class)->prefix('spaces')->group(function (): void {
-        Route::get('/', 'index');
-        Route::post('/', 'store');
-        Route::get('/available', 'available');
-        Route::get('/{space}', 'show')->whereUuid('space');
-        Route::delete('/{space}', 'destroy')->whereUuid('space');
-    });
+    // Todo lo demás es solo para quien pertenece al gimnasio.
+    Route::middleware(['auth:sanctum', EnsureGymMember::class])->group(function (): void {
+        Route::post('/invitations', [InvitationController::class, 'store']);
 
-    Route::controller(BookingController::class)->prefix('bookings')->group(function (): void {
-        Route::post('/', 'store');
-        Route::get('/user/{userId}', 'forUser')->whereUuid('userId');
-        Route::get('/{booking}', 'show')->whereUuid('booking');
-        Route::delete('/{booking}', 'destroy')->whereUuid('booking');
+        Route::controller(MemberController::class)->prefix('members')->group(function (): void {
+            Route::get('/', 'index');
+            Route::put('/{member}/role', 'updateRole')->whereUuid('member');
+            Route::put('/{member}/suspension', 'suspend')->whereUuid('member');
+            Route::delete('/{member}/suspension', 'reactivate')->whereUuid('member');
+        });
+
+        Route::controller(SpaceController::class)->prefix('spaces')->group(function (): void {
+            Route::get('/', 'index');
+            Route::post('/', 'store');
+            Route::get('/available', 'available');
+            Route::get('/{space}', 'show')->whereUuid('space');
+            Route::delete('/{space}', 'destroy')->whereUuid('space');
+        });
+
+        Route::controller(BookingController::class)->prefix('bookings')->group(function (): void {
+            Route::post('/', 'store');
+            Route::get('/mine', 'mine');
+            Route::get('/user/{userId}', 'forUser')->whereUuid('userId');
+            Route::get('/{booking}', 'show')->whereUuid('booking');
+            Route::delete('/{booking}', 'destroy')->whereUuid('booking');
+        });
     });
 });

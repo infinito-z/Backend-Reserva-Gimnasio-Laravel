@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Enums\GymRole;
 use App\Models\Booking;
 use App\Models\GymMember;
 use App\Models\Space;
@@ -11,7 +12,7 @@ const USER_ID = '00000000-0000-0000-0000-000000000001';
 beforeEach(function () {
     $this->travelTo('2027-03-01 12:00:00');
     useGym();
-    joinGym(userId: USER_ID);
+    actingInGym(GymRole::Reception, USER_ID);
 });
 
 function bookingPayload(string $spaceId, array $overrides = []): array
@@ -113,12 +114,19 @@ it('rechaza espacios inactivos o inexistentes', function (Closure $spaceId) {
     'inexistente' => [fn () => fake()->uuid()],
 ]);
 
+it('reserva para quien inició sesión si no se indica otra persona', function () {
+    $this->postJson('/api/gyms/central/bookings', bookingPayload(Space::factory()->create()->id, ['userId' => null]))
+        ->assertCreated()
+        ->assertJson(['userId' => USER_ID]);
+});
+
 it('lista solo las reservas del usuario, de la más reciente a la más antigua', function () {
     Booking::factory()->create();
     $first = Booking::factory()->create(['user_id' => USER_ID, 'starts_at' => '2027-03-02 14:00', 'ends_at' => '2027-03-02 15:00']);
     $last = Booking::factory()->create(['user_id' => USER_ID, 'starts_at' => '2027-03-03 14:00', 'ends_at' => '2027-03-03 15:00']);
 
-    $response = $this->getJson('/api/gyms/central/bookings/user/'.USER_ID)->assertOk();
+    $response = $this->getJson('/api/gyms/central/bookings/mine')->assertOk();
+    $this->getJson('/api/gyms/central/bookings/user/'.USER_ID)->assertOk()->assertExactJson($response->json());
 
     expect($response->json('*.id'))->toBe([$last->id, $first->id])
         ->and($response->json('0.spaceName'))->toBe($last->space->name);

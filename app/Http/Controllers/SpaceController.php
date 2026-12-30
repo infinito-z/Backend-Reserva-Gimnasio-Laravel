@@ -15,6 +15,7 @@ use App\Support\CurrentGym;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Gate;
 
 class SpaceController extends Controller
 {
@@ -53,6 +54,7 @@ class SpaceController extends Controller
     /** No borra el espacio: lo desactiva para conservar sus reservas. */
     public function destroy(Space $space): Response
     {
+        Gate::authorize('delete', $space);
         $space->deactivate();
 
         return response()->noContent();

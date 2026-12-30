@@ -3,7 +3,7 @@
   "info": {
     "title": "API Reserva Gimnasio",
     "version": "0.1.0",
-    "description": "Espacios y reservas de varios gimnasios. Cada uno solo accede a sus propios datos. Las fechas se devuelven en UTC. La API todavía no tiene autenticación."
+    "description": "Espacios y reservas de varios gimnasios. Cada uno solo accede a sus propios datos. Las fechas se devuelven en UTC. Salvo las rutas públicas, requiere sesión y pertenecer al gimnasio."
   },
   "servers": [
     {
@@ -17,6 +17,12 @@
     },
     {
       "name": "Gimnasios"
+    },
+    {
+      "name": "Personas"
+    },
+    {
+      "name": "Invitaciones"
     },
     {
       "name": "Espacios"
@@ -85,10 +91,21 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "post": {
         "tags": [
@@ -129,10 +146,21 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "parameters": [
         {
@@ -195,10 +223,21 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "parameters": [
         {
@@ -239,10 +278,21 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -255,10 +305,21 @@
           "204": {
             "description": "Espacio desactivado"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/gyms/{gym}/bookings": {
@@ -302,10 +363,21 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "parameters": [
         {
@@ -349,10 +421,21 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/gyms/{gym}/bookings/{booking}": {
@@ -388,10 +471,21 @@
               }
             }
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       },
       "delete": {
         "tags": [
@@ -407,10 +501,21 @@
           "400": {
             "$ref": "#/components/responses/BadRequest"
           },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
           "404": {
             "$ref": "#/components/responses/NotFound"
           }
-        }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
       }
     },
     "/api/gyms/{gym}": {
@@ -750,6 +855,448 @@
           }
         }
       }
+    },
+    "/api/gyms/{gym}/bookings/mine": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Reservas"
+        ],
+        "operationId": "listMyBookings",
+        "summary": "Reservas propias, de la más reciente a la más antigua",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Reservas, de la más reciente a la más antigua",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Booking"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/gyms/{gym}/join": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Personas"
+        ],
+        "operationId": "joinGym",
+        "summary": "Unirse a un gimnasio como socio",
+        "description": "Requiere el correo confirmado.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ya pertenecía; no cambia nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Unido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/gyms/{gym}/members": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Personas"
+        ],
+        "operationId": "listMembers",
+        "summary": "Listar a las personas del gimnasio",
+        "description": "Recepción y administradores.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Personas, por nombre",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Member"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/gyms/{gym}/members/{member}/role": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
+        {
+          "$ref": "#/components/parameters/Member"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Personas"
+        ],
+        "operationId": "changeMemberRole",
+        "summary": "Cambiar el rol de una persona",
+        "description": "Solo administradores. El gimnasio no puede quedarse sin uno.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "role"
+                ],
+                "properties": {
+                  "role": {
+                    "$ref": "#/components/schemas/GymRole"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Persona actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/gyms/{gym}/members/{member}/suspension": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
+        {
+          "$ref": "#/components/parameters/Member"
+        }
+      ],
+      "put": {
+        "tags": [
+          "Personas"
+        ],
+        "operationId": "suspendMember",
+        "summary": "Suspender a una persona",
+        "description": "Recepción solo puede suspender socios. Afecta solo a este gimnasio y conserva sus reservas.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persona actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Personas"
+        ],
+        "operationId": "reactivateMember",
+        "summary": "Levantar la suspensión",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Persona actualizada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Member"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/gyms/{gym}/invitations": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Invitaciones"
+        ],
+        "operationId": "inviteStaff",
+        "summary": "Invitar personal por correo",
+        "description": "Solo administradores. Vence en 7 días y reemplaza a la anterior para ese correo.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "email",
+                  "role"
+                ],
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "format": "email"
+                  },
+                  "role": {
+                    "type": "string",
+                    "enum": [
+                      "instructor",
+                      "reception",
+                      "admin"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Invitación enviada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
+    },
+    "/api/invitations/{token}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Invitation"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Invitaciones"
+        ],
+        "operationId": "getInvitation",
+        "summary": "Ver una invitación pendiente",
+        "responses": {
+          "200": {
+            "description": "Invitación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Invitation"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No existe, ya se usó o venció",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Message"
+                },
+                "example": {
+                  "message": "Recurso no encontrado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/invitations/{token}/accept": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Invitation"
+        }
+      ],
+      "post": {
+        "tags": [
+          "Invitaciones"
+        ],
+        "operationId": "acceptInvitation",
+        "summary": "Aceptar una invitación",
+        "description": "La cuenta debe tener el mismo correo que recibió la invitación.",
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Ya pertenecía; se actualizó su rol",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Ahora pertenece al gimnasio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Membership"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -905,7 +1452,6 @@
         "type": "object",
         "required": [
           "spaceId",
-          "userId",
           "startDateTime",
           "endDateTime"
         ],
@@ -915,8 +1461,12 @@
             "format": "uuid"
           },
           "userId": {
-            "type": "string",
-            "format": "uuid"
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Para quién es. Sin este dato, para quien la pide. Indicar a otra persona requiere ser recepción o administrador"
           },
           "startDateTime": {
             "type": "string",
@@ -1074,6 +1624,75 @@
             "$ref": "#/components/schemas/User"
           }
         }
+      },
+      "Member": {
+        "type": "object",
+        "required": [
+          "id",
+          "userId",
+          "name",
+          "email",
+          "role",
+          "suspended",
+          "joinedAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "$ref": "#/components/schemas/GymRole"
+          },
+          "suspended": {
+            "type": "boolean"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "Invitation": {
+        "type": "object",
+        "required": [
+          "gym",
+          "email",
+          "role",
+          "expiresAt"
+        ],
+        "properties": {
+          "gym": {
+            "$ref": "#/components/schemas/Gym"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "instructor",
+              "reception",
+              "admin"
+            ]
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
       }
     },
     "responses": {
@@ -1112,7 +1731,7 @@
         }
       },
       "NotFound": {
-        "description": "No existe, o pertenece a otro gimnasio",
+        "description": "No existe, es de otro gimnasio, o el usuario no pertenece a este",
         "content": {
           "application/json": {
             "schema": {
@@ -1152,6 +1771,19 @@
             }
           }
         }
+      },
+      "Forbidden": {
+        "description": "Pertenece al gimnasio, pero no tiene permiso o está suspendido",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Message"
+            },
+            "example": {
+              "message": "No tienes permiso para esta acción"
+            }
+          }
+        }
       }
     },
     "parameters": {
@@ -1165,6 +1797,25 @@
           "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
         },
         "example": "gimnasio-central"
+      },
+      "Member": {
+        "name": "member",
+        "in": "path",
+        "required": true,
+        "description": "`id` de la persona en el gimnasio, no su `userId`",
+        "schema": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "Invitation": {
+        "name": "token",
+        "in": "path",
+        "required": true,
+        "description": "Código del enlace recibido por correo",
+        "schema": {
+          "type": "string"
+        }
       }
     },
     "securitySchemes": {

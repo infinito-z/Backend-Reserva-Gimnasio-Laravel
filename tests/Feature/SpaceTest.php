@@ -1,9 +1,13 @@
 <?php
 
+use App\Enums\GymRole;
 use App\Enums\SpaceType;
 use App\Models\Space;
 
-beforeEach(fn () => useGym());
+beforeEach(function () {
+    useGym();
+    actingInGym(GymRole::Admin);
+});
 
 function spacePayload(array $overrides = []): array
 {

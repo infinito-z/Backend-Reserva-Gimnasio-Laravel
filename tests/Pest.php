@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Support\CurrentGym;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
 pest()->extend(TestCase::class)->use(RefreshDatabase::class)->in('Feature', 'Contract');
@@ -29,4 +30,13 @@ function joinGym(GymRole $role = GymRole::Member, ?string $userId = null): GymMe
         : User::find($userId) ?? User::factory()->create(['id' => $userId]);
 
     return GymMember::factory()->for($user)->role($role)->create();
+}
+
+/** Inicia sesión como alguien del gimnasio actual, con el rol indicado. */
+function actingInGym(GymRole $role = GymRole::Member, ?string $userId = null): GymMember
+{
+    $member = joinGym($role, $userId);
+    Sanctum::actingAs($member->user);
+
+    return $member;
 }

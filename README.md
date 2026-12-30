@@ -9,9 +9,8 @@ API REST para gestionar los espacios y las reservas de varios gimnasios, cada un
 - [x] Reservas
 - [x] Contrato verificado contra la API .NET
 - [x] Datos separados por gimnasio
-- [ ] Autenticación
-
-> La API todavía no tiene autenticación. No la publiques en internet.
+- [x] Cuentas, roles y permisos
+- [ ] Paneles de administración
 
 ## Requisitos
 
@@ -47,13 +46,30 @@ Con la API en marcha, la documentación interactiva está en `http://localhost:8
 | Método | Ruta | Descripción |
 |---|---|---|
 | GET | `/health` | Estado de la API |
+| POST | `/api/auth/register` | Crear una cuenta |
+| POST | `/api/auth/login` | Iniciar sesión |
+| POST | `/api/auth/logout` | Cerrar la sesión actual |
+| GET | `/api/auth/me` | Usuario actual, sus gimnasios y su rol en cada uno |
+| POST | `/api/auth/verify-email` | Confirmar el correo |
+| POST | `/api/auth/verify-email/resend` | Reenviar la confirmación |
+| POST | `/api/auth/forgot-password` | Pedir un enlace para cambiar la contraseña |
+| POST | `/api/auth/reset-password` | Cambiar la contraseña |
+| GET | `/api/invitations/{token}` | Ver una invitación |
+| POST | `/api/invitations/{token}/accept` | Aceptar una invitación |
 | GET | `/api/gyms/{gym}` | Datos públicos de un gimnasio |
+| POST | `/api/gyms/{gym}/join` | Unirse como socio |
+| POST | `/api/gyms/{gym}/invitations` | Invitar personal |
+| GET | `/api/gyms/{gym}/members` | Listar personas |
+| PUT | `/api/gyms/{gym}/members/{id}/role` | Cambiar el rol de una persona |
+| PUT | `/api/gyms/{gym}/members/{id}/suspension` | Suspender a una persona |
+| DELETE | `/api/gyms/{gym}/members/{id}/suspension` | Levantar la suspensión |
 | GET | `/api/gyms/{gym}/spaces` | Listar espacios activos |
 | GET | `/api/gyms/{gym}/spaces/{id}` | Consultar un espacio |
 | GET | `/api/gyms/{gym}/spaces/available?startDateTime=...&endDateTime=...&type=...` | Espacios libres en un período; `type` es opcional |
 | POST | `/api/gyms/{gym}/spaces` | Crear un espacio |
 | DELETE | `/api/gyms/{gym}/spaces/{id}` | Desactivar un espacio |
 | POST | `/api/gyms/{gym}/bookings` | Crear una reserva |
+| GET | `/api/gyms/{gym}/bookings/mine` | Reservas propias |
 | GET | `/api/gyms/{gym}/bookings/{id}` | Consultar una reserva |
 | GET | `/api/gyms/{gym}/bookings/user/{userId}` | Reservas de un usuario |
 | DELETE | `/api/gyms/{gym}/bookings/{id}` | Cancelar una reserva |
@@ -76,6 +92,22 @@ Cada gimnasio se identifica en la URL: `/api/gyms/gimnasio-central/spaces`. Sus 
 - **Base de datos:** las claves foráneas incluyen `gym_id`, así que una reserva no puede apuntar a un espacio de otro gimnasio.
 
 Toda tabla nueva con datos de un gimnasio debe seguir ambas reglas. En comandos y tareas en segundo plano, usa `CurrentGym::run()`.
+
+## Permisos
+
+Las peticiones llevan `Authorization: Bearer <token>`. Sin sesión solo se accede a `/health`, los datos públicos de un gimnasio, las invitaciones y las rutas de cuenta.
+
+| Acción | Socio | Instructor | Recepción | Administrador |
+|---|---|---|---|---|
+| Ver espacios y disponibilidad | Sí | Sí | Sí | Sí |
+| Reservar, ver y cancelar lo propio | Sí | Sí | Sí | Sí |
+| Reservar, ver y cancelar por otro | No | No | Sí | Sí |
+| Listar personas y suspender socios | No | No | Sí | Sí |
+| Suspender personal | No | No | No | Sí |
+| Crear y desactivar espacios | No | No | No | Sí |
+| Invitar personal y cambiar roles | No | No | No | Sí |
+
+Quien no pertenece al gimnasio recibe `404`; quien pertenece y no tiene permiso, `403`. `PermissionsTest` prueba cada celda.
 
 ## Convenciones de la API
 

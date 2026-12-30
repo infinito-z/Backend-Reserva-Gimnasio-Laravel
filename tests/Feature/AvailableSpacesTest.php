@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 beforeEach(function () {
     $this->travelTo('2027-03-01 12:00:00');
     useGym();
+    actingInGym();
 });
 
 function availableUrl(string $start = '2027-03-01T14:00:00.000Z', string $end = '2027-03-01T15:00:00.000Z', array $extra = []): string
@@ -60,8 +61,8 @@ it('no hace más consultas cuando hay más espacios', function () {
 
     $this->getJson(availableUrl())->assertOk()->assertJsonCount(5);
 
-    // Una busca el gimnasio y otra los espacios.
-    expect(DB::getQueryLog())->toHaveCount(2);
+    // El gimnasio, la persona en él y los espacios.
+    expect(DB::getQueryLog())->toHaveCount(3);
 });
 
 it('rechaza períodos imposibles', function (string $start, string $end, string $message) {
