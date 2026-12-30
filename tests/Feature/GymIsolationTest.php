@@ -1,0 +1,119 @@
+<?php
+
+use App\Models\Booking;
+use App\Models\Concerns\BelongsToGym;
+use App\Models\Gym;
+use App\Models\Space;
+use App\Models\User;
+use App\Support\CurrentGym;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Str;
+
+const MEMBER_ID = '00000000-0000-0000-0000-000000000001';
+
+/*
+ * "central" tiene un espacio con una reserva. "norte" intenta llegar a ellos.
+ * El gimnasio actual queda en "central" a propósito: si la URL no lo cambiara, las pruebas fallarían.
+ */
+beforeEach(function () {
+    $this->travelTo('2027-03-01 12:00:00');
+
+    $this->norte = useGym('norte');
+    $this->central = useGym('central');
+    $this->space = Space::factory()->create(['name' => 'Box']);
+    $this->booking = Booking::factory()->for($this->space)->create([
+        'user_id' => MEMBER_ID,
+        'starts_at' => '2027-03-01 14:00',
+        'ends_at' => '2027-03-01 15:00',
+    ]);
+});
+
+function boxBooking(string $spaceId): array
+{
+    return [
+        'spaceId' => $spaceId,
+        'userId' => MEMBER_ID,
+        'startDateTime' => '2027-03-01T14:00:00Z',
+        'endDateTime' => '2027-03-01T15:00:00Z',
+    ];
+}
+
+it('no encuentra datos de otro gimnasio', function (string $method, string $path) {
+    $path = strtr($path, ['{space}' => $this->space->id, '{booking}' => $this->booking->id]);
+
+    $this->json($method, "/api/gyms/norte/{$path}")
+        ->assertNotFound()
+        ->assertExactJson(['message' => 'Recurso no encontrado']);
+
+    expect($this->space->refresh()->is_active)->toBeTrue()
+        ->and($this->booking->refresh()->status->value)->toBe('CONFIRMED');
+})->with([
+    ['GET', 'spaces/{space}'],
+    ['DELETE', 'spaces/{space}'],
+    ['GET', 'bookings/{booking}'],
+    ['DELETE', 'bookings/{booking}'],
+]);
+
+it('no lista datos de otro gimnasio', function (string $path) {
+    $this->getJson("/api/gyms/central/{$path}")->assertOk()->assertJsonCount(1);
+    $this->getJson("/api/gyms/norte/{$path}")->assertOk()->assertJsonCount(0);
+})->with([
+    'spaces',
+    'spaces/available?startDateTime=2027-03-01T16:00:00Z&endDateTime=2027-03-01T17:00:00Z',
+    'bookings/user/'.MEMBER_ID,
+]);
+
+it('no reserva un espacio de otro gimnasio', function () {
+    $this->postJson('/api/gyms/norte/bookings', [...boxBooking($this->space->id), 'startDateTime' => '2027-03-02T14:00:00Z', 'endDateTime' => '2027-03-02T15:00:00Z'])
+        ->assertStatus(400)
+        ->assertExactJson(['message' => 'El espacio no está disponible en el período solicitado']);
+});
+
+it('permite el mismo nombre y el mismo horario en dos gimnasios', function () {
+    $space = $this->postJson('/api/gyms/norte/spaces', ['name' => 'Box', 'capacity' => 10, 'type' => 3])->assertCreated();
+    $this->postJson('/api/gyms/norte/bookings', boxBooking($space->json('id')))->assertCreated();
+
+    expect($this->booking->refresh()->status->value)->toBe('CONFIRMED');
+    $this->assertDatabaseHas('bookings', ['gym_id' => $this->norte->id, 'space_id' => $space->json('id')]);
+});
+
+it('ignora un gimnasio enviado en los datos', function () {
+    $this->postJson('/api/gyms/norte/spaces', ['name' => 'Nueva', 'capacity' => 10, 'type' => 3, 'gym_id' => $this->central->id, 'gymId' => $this->central->id])
+        ->assertCreated();
+
+    $this->assertDatabaseHas('spaces', ['name' => 'Nueva', 'gym_id' => $this->norte->id]);
+});
+
+it('la base de datos rechaza una reserva que mezcla gimnasios', function () {
+    DB::table('bookings')->insert([
+        'id' => Str::uuid7(),
+        'gym_id' => $this->norte->id,
+        'space_id' => $this->space->id,
+        'user_id' => MEMBER_ID,
+        'starts_at' => '2027-03-05 14:00',
+        'ends_at' => '2027-03-05 15:00',
+        'status' => 'CONFIRMED',
+    ]);
+})->throws(QueryException::class, 'foreign key constraint fails');
+
+it('falla al consultar o crear sin un gimnasio actual', function (Closure $operation) {
+    app()->forgetInstance(CurrentGym::class);
+
+    expect($operation)->toThrow(LogicException::class);
+})->with([
+    'consultar' => [fn () => Space::count()],
+    'crear' => [fn () => Space::create(['name' => 'X', 'capacity' => 1, 'type' => 3])],
+]);
+
+it('todo modelo nuevo pertenece a un gimnasio, salvo los globales', function () {
+    $global = [Gym::class, User::class];
+
+    $unscoped = collect(File::files(app_path('Models')))
+        ->map(fn ($file) => 'App\\Models\\'.$file->getFilenameWithoutExtension())
+        ->reject(fn ($model) => in_array(BelongsToGym::class, class_uses_recursive($model), true))
+        ->diff($global);
+
+    expect($unscoped->all())->toBe([]);
+});
