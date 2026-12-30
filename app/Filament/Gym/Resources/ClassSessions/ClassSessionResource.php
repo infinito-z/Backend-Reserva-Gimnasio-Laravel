@@ -95,12 +95,12 @@ class ClassSessionResource extends Resource
                             ? Notification::make()->success()->title('Persona inscrita')->send()
                             : Notification::make()->warning()->title('Sin cupos: quedó en la lista de espera')->send();
                     }),
-                Action::make('enrollments')
-                    ->label('Ver inscritos')
-                    ->icon(Heroicon::OutlinedUsers)
-                    ->authorize(fn (): bool => Gate::allows('viewAny', Enrollment::class))
-                    ->url(fn (ClassSession $record): string => EnrollmentResource::getUrl(parameters: ['filters' => ['class_session_id' => ['value' => $record->id]]])),
                 ActionGroup::make([
+                    Action::make('enrollments')
+                        ->label('Ver inscritos')
+                        ->icon(Heroicon::OutlinedUsers)
+                        ->authorize(fn (): bool => Gate::allows('viewAny', Enrollment::class))
+                        ->url(fn (ClassSession $record): string => EnrollmentResource::getUrl(parameters: ['filters' => ['class_session_id' => ['value' => $record->id]]])),
                     Action::make('changeInstructor')
                         ->label('Cambiar instructor')
                         ->icon(Heroicon::OutlinedArrowsRightLeft)
