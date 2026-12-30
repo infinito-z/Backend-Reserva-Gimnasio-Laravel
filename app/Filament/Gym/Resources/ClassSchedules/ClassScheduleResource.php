@@ -42,7 +42,7 @@ class ClassScheduleResource extends Resource
 
     protected static ?string $navigationLabel = 'Horario semanal';
 
-    protected static ?int $navigationSort = 4;
+    protected static ?int $navigationSort = 6;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClock;
 

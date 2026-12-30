@@ -50,7 +50,7 @@ it('no se abre el panel de otro gimnasio cambiando la dirección', function (str
 
     $this->actingAs($user, 'web')->get("/panel/g/central/{$page}")->assertOk();
     $this->get("/panel/g/norte/{$page}")->assertNotFound();
-})->with(['bookings', 'personas', 'espacios', 'registro']);
+})->with(['bookings', 'personas', 'espacios', 'membresias', 'planes', 'registro']);
 
 it('ser socio de un gimnasio no abre su panel a quien administra otro', function () {
     $norte = useGym('norte');

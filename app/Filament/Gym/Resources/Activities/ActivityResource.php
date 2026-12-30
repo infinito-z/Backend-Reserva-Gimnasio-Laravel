@@ -20,6 +20,7 @@ class ActivityResource extends Resource
     private const SUBJECTS = [
         'Booking' => 'Reserva', 'Enrollment' => 'Inscripción', 'ClassSession' => 'Clase', 'ClassSchedule' => 'Horario semanal',
         'ClassType' => 'Tipo de clase', 'Space' => 'Espacio', 'GymMember' => 'Persona', 'Invitation' => 'Invitación', 'Gym' => 'Gimnasio',
+        'Membership' => 'Membresía', 'MembershipFreeze' => 'Congelamiento', 'MembershipPlan' => 'Plan',
     ];
 
     protected static ?string $model = Activity::class;
@@ -36,7 +37,7 @@ class ActivityResource extends Resource
 
     protected static ?string $navigationLabel = 'Registro';
 
-    protected static ?int $navigationSort = 8;
+    protected static ?int $navigationSort = 10;
 
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
 
