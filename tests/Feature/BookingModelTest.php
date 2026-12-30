@@ -4,6 +4,8 @@ use App\Enums\BookingStatus;
 use App\Models\Booking;
 use Carbon\CarbonImmutable;
 
+beforeEach(fn () => useGym());
+
 it('detecta solo las reservas que se cruzan con el período', function (string $start, string $end, bool $overlaps) {
     Booking::factory()->create(['starts_at' => '2027-03-01 14:00', 'ends_at' => '2027-03-01 15:00']);
 

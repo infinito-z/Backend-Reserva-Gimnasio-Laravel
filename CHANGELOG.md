@@ -20,3 +20,9 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Pruebas de contrato contra 36 respuestas grabadas de la API .NET.
 - Documentación OpenAPI con interfaz interactiva en `/docs/index.html`.
 - Gimnasios: cada uno se identifica en la URL y tiene su zona horaria. `GET /api/gyms/{gym}` devuelve sus datos públicos.
+
+### Cambiado
+
+- **Incompatible:** los espacios y las reservas pertenecen a un gimnasio y sus rutas están bajo `/api/gyms/{gym}`. Se retiran `/api/spaces`, `/api/bookings` y sus variantes con mayúscula.
+- El nombre de un espacio es único dentro de su gimnasio, no en todo el sistema.
+- La base local debe recrearse con `php artisan migrate:fresh --seed`.

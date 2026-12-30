@@ -2,11 +2,13 @@
 
 /**
  * Proceso independiente que intenta una reserva en el instante indicado.
- * Uso: php create-booking.php <spaceId> <instante unix con decimales>
+ * Uso: php create-booking.php <gymId> <spaceId> <instante unix con decimales>
  */
 
 use App\Actions\CreateBooking;
 use App\Exceptions\BusinessRuleException;
+use App\Models\Gym;
+use App\Support\CurrentGym;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +18,9 @@ require __DIR__.'/../../vendor/autoload.php';
 $app = require __DIR__.'/../../bootstrap/app.php';
 $app->make(Kernel::class)->bootstrap();
 
-[, $spaceId, $startAt] = $argv;
+[, $gymId, $spaceId, $startAt] = $argv;
+
+$app->make(CurrentGym::class)->set(Gym::findOrFail($gymId));
 
 $startsAt = CarbonImmutable::parse('2035-01-01 14:00:00');
 $action = $app->make(CreateBooking::class);

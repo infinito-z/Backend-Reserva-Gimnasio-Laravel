@@ -9,13 +9,14 @@ use App\Actions\CreateBooking;
 use App\Http\Requests\StoreBookingRequest;
 use App\Http\Resources\BookingResource;
 use App\Models\Booking;
+use App\Support\CurrentGym;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
 
 class BookingController extends Controller
 {
-    public function store(StoreBookingRequest $request, CreateBooking $createBooking): JsonResponse
+    public function store(StoreBookingRequest $request, CreateBooking $createBooking, CurrentGym $currentGym): JsonResponse
     {
         $booking = $createBooking->handle(
             spaceId: $request->string('spaceId')->toString(),
@@ -28,7 +29,7 @@ class BookingController extends Controller
         return BookingResource::make($booking)
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url("/api/bookings/{$booking->id}"));
+            ->header('Location', url("/api/gyms/{$currentGym->get()->slug}/bookings/{$booking->id}"));
     }
 
     public function show(Booking $booking): BookingResource

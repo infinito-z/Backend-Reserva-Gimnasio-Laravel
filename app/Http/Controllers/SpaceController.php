@@ -11,6 +11,7 @@ use App\Http\Requests\AvailableSpacesRequest;
 use App\Http\Requests\StoreSpaceRequest;
 use App\Http\Resources\SpaceResource;
 use App\Models\Space;
+use App\Support\CurrentGym;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
@@ -29,7 +30,7 @@ class SpaceController extends Controller
         );
     }
 
-    public function store(StoreSpaceRequest $request, CreateSpace $createSpace): JsonResponse
+    public function store(StoreSpaceRequest $request, CreateSpace $createSpace, CurrentGym $currentGym): JsonResponse
     {
         $space = $createSpace->handle(
             name: $request->string('name')->toString(),
@@ -41,7 +42,7 @@ class SpaceController extends Controller
         return SpaceResource::make($space)
             ->response()
             ->setStatusCode(201)
-            ->header('Location', url("/api/spaces/{$space->id}"));
+            ->header('Location', url("/api/gyms/{$currentGym->get()->slug}/spaces/{$space->id}"));
     }
 
     public function show(Space $space): SpaceResource

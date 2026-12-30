@@ -3,7 +3,7 @@
   "info": {
     "title": "API Reserva Gimnasio",
     "version": "0.1.0",
-    "description": "Espacios y reservas de un gimnasio. Las fechas se devuelven en UTC. La API todavía no tiene autenticación."
+    "description": "Espacios y reservas de varios gimnasios. Cada uno solo accede a sus propios datos. Las fechas se devuelven en UTC. La API todavía no tiene autenticación."
   },
   "servers": [
     {
@@ -61,7 +61,7 @@
         }
       }
     },
-    "/api/spaces": {
+    "/api/gyms/{gym}/spaces": {
       "get": {
         "tags": [
           "Espacios"
@@ -81,6 +81,9 @@
                 }
               }
             }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
       },
@@ -122,11 +125,19 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
-      }
+      },
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ]
     },
-    "/api/spaces/available": {
+    "/api/gyms/{gym}/spaces/available": {
       "get": {
         "tags": [
           "Espacios"
@@ -180,12 +191,23 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
-      }
-    },
-    "/api/spaces/{space}": {
+      },
       "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ]
+    },
+    "/api/gyms/{gym}/spaces/{space}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
         {
           "name": "space",
           "in": "path",
@@ -236,7 +258,7 @@
         }
       }
     },
-    "/api/bookings": {
+    "/api/gyms/{gym}/bookings": {
       "post": {
         "tags": [
           "Reservas"
@@ -276,12 +298,23 @@
           },
           "400": {
             "$ref": "#/components/responses/BadRequest"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
-      }
-    },
-    "/api/bookings/user/{userId}": {
+      },
       "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ]
+    },
+    "/api/gyms/{gym}/bookings/user/{userId}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
         {
           "name": "userId",
           "in": "path",
@@ -312,12 +345,18 @@
                 }
               }
             }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
           }
         }
       }
     },
-    "/api/bookings/{booking}": {
+    "/api/gyms/{gym}/bookings/{booking}": {
       "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
         {
           "name": "booking",
           "in": "path",
@@ -466,7 +505,7 @@
           "name": {
             "type": "string",
             "maxLength": 100,
-            "description": "Único"
+            "description": "Único en el gimnasio"
           },
           "description": {
             "type": [
@@ -680,7 +719,7 @@
         }
       },
       "NotFound": {
-        "description": "No existe",
+        "description": "No existe, o pertenece a otro gimnasio",
         "content": {
           "application/json": {
             "schema": {

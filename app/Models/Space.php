@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\SpaceType;
+use App\Models\Concerns\BelongsToGym;
 use Database\Factories\SpaceFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
@@ -20,7 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Space extends Model
 {
     /** @use HasFactory<SpaceFactory> */
-    use HasFactory, HasUuids;
+    use BelongsToGym, HasFactory, HasUuids;
 
     /** @var array<string, mixed> */
     protected $attributes = [

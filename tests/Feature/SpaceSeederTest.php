@@ -1,11 +1,11 @@
 <?php
 
 use App\Models\Space;
-use Database\Seeders\SpaceSeeder;
+use Database\Seeders\DatabaseSeeder;
 
 it('carga los espacios iniciales sin duplicarlos', function () {
-    $this->seed(SpaceSeeder::class);
-    $this->seed(SpaceSeeder::class);
+    $this->seed(DatabaseSeeder::class);
+    $this->seed(DatabaseSeeder::class);
 
-    expect(Space::active()->count())->toBe(3);
+    expect(Space::withoutGlobalScope('gym')->count())->toBe(5);
 });

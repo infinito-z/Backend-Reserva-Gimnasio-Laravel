@@ -6,11 +6,14 @@ use App\Models\Booking;
 use App\Models\Space;
 use Illuminate\Support\Facades\DB;
 
-beforeEach(fn () => $this->travelTo('2027-03-01 12:00:00'));
+beforeEach(function () {
+    $this->travelTo('2027-03-01 12:00:00');
+    useGym();
+});
 
 function availableUrl(string $start = '2027-03-01T14:00:00.000Z', string $end = '2027-03-01T15:00:00.000Z', array $extra = []): string
 {
-    return '/api/Spaces/available?'.http_build_query(['startDateTime' => $start, 'endDateTime' => $end, ...$extra]);
+    return '/api/gyms/central/spaces/available?'.http_build_query(['startDateTime' => $start, 'endDateTime' => $end, ...$extra]);
 }
 
 it('excluye espacios ocupados e inactivos', function () {
@@ -51,13 +54,14 @@ it('filtra por tipo', function () {
         ->assertJsonPath('0.type', 'Locker');
 });
 
-it('usa una sola consulta sin importar cuántos espacios haya', function () {
+it('no hace más consultas cuando hay más espacios', function () {
     Space::factory()->count(5)->create();
     DB::enableQueryLog();
 
     $this->getJson(availableUrl())->assertOk()->assertJsonCount(5);
 
-    expect(DB::getQueryLog())->toHaveCount(1);
+    // Una busca el gimnasio y otra los espacios.
+    expect(DB::getQueryLog())->toHaveCount(2);
 });
 
 it('rechaza períodos imposibles', function (string $start, string $end, string $message) {
@@ -68,7 +72,7 @@ it('rechaza períodos imposibles', function (string $start, string $end, string 
 ]);
 
 it('rechaza parámetros inválidos', function () {
-    $this->getJson('/api/Spaces/available?startDateTime=ayer-no&type=99')
+    $this->getJson('/api/gyms/central/spaces/available?startDateTime=ayer-no&type=99')
         ->assertStatus(400)
         ->assertExactJson(['errors' => [
             ['field' => 'StartDateTime', 'message' => 'La fecha de inicio no es válida'],

@@ -3,6 +3,7 @@
 /*
  * dotnet-responses.json contiene las respuestas reales de la API .NET, grabadas al ejecutar
  * estos pasos en orden sobre una base vacía. Aquí se repiten contra Laravel.
+ * Las rutas cambiaron al separar gimnasios; el formato de las respuestas, no.
  * Cada diferencia aceptada está declarada en expectedResponse().
  */
 
@@ -69,9 +70,11 @@ function hideCreatedAt(mixed $response): mixed
 it('responde igual que la API .NET', function () {
     $steps = json_decode(file_get_contents(__DIR__.'/dotnet-responses.json'), true, flags: JSON_THROW_ON_ERROR);
     $ids = [];
+    useGym();
 
     foreach ($steps as $step) {
-        $response = $this->json($step['method'], strtr($step['path'], $ids), swap($step['body'] ?? [], $ids));
+        $path = strtr($step['path'], ['/api/Spaces' => '/api/gyms/central/spaces', '/api/Bookings' => '/api/gyms/central/bookings', ...$ids]);
+        $response = $this->json($step['method'], $path, swap($step['body'] ?? [], $ids));
 
         if (isset($step['saveAs'])) {
             $ids['{'.$step['saveAs'].'}'] = $response->json('id');

@@ -3,6 +3,8 @@
 use App\Enums\SpaceType;
 use App\Models\Space;
 
+beforeEach(fn () => useGym());
+
 function spacePayload(array $overrides = []): array
 {
     return [...['name' => 'Sala A', 'description' => 'Con espejos', 'capacity' => 10, 'type' => 3], ...$overrides];
@@ -13,15 +15,15 @@ it('lista solo los espacios activos, ordenados por nombre', function () {
     Space::factory()->create(['name' => 'Box']);
     Space::factory()->inactive()->create(['name' => 'Cerrada']);
 
-    $response = $this->getJson('/api/Spaces')->assertOk()->assertJsonCount(2);
+    $response = $this->getJson('/api/gyms/central/spaces')->assertOk()->assertJsonCount(2);
 
     expect($response->json('*.name'))->toBe(['Box', 'Zumba']);
 });
 
-it('devuelve un espacio con el contrato del frontend', function (string $path) {
+it('devuelve un espacio con el contrato del frontend', function () {
     $space = Space::factory()->create(['name' => 'Box', 'description' => 'Ring', 'type' => SpaceType::TrainingZone]);
 
-    $this->getJson("{$path}/{$space->id}")->assertOk()->assertExactJson([
+    $this->getJson("/api/gyms/central/spaces/{$space->id}")->assertOk()->assertExactJson([
         'id' => $space->id,
         'name' => 'Box',
         'description' => 'Ring',
@@ -29,25 +31,25 @@ it('devuelve un espacio con el contrato del frontend', function (string $path) {
         'type' => 'TrainingZone',
         'isActive' => true,
     ]);
-})->with(['/api/Spaces', '/api/spaces']);
+});
 
 it('crea un espacio', function () {
-    $response = $this->postJson('/api/Spaces', spacePayload())
+    $response = $this->postJson('/api/gyms/central/spaces', spacePayload())
         ->assertCreated()
         ->assertJson(['name' => 'Sala A', 'type' => 'GymArea', 'isActive' => true]);
 
-    $response->assertHeader('Location', url('/api/spaces/'.$response->json('id')));
+    $response->assertHeader('Location', url('/api/gyms/central/spaces/'.$response->json('id')));
     $this->assertDatabaseHas('spaces', ['id' => $response->json('id'), 'type' => 3]);
 });
 
 it('acepta un espacio sin descripción', function () {
-    $this->postJson('/api/Spaces', spacePayload(['description' => '']))
+    $this->postJson('/api/gyms/central/spaces', spacePayload(['description' => '']))
         ->assertCreated()
         ->assertJson(['description' => '']);
 });
 
 it('rechaza datos inválidos', function (array $data, string $field, string $message) {
-    $this->postJson('/api/Spaces', spacePayload($data))
+    $this->postJson('/api/gyms/central/spaces', spacePayload($data))
         ->assertStatus(400)
         ->assertExactJson(['errors' => [['field' => $field, 'message' => $message]]]);
 })->with([
@@ -63,7 +65,7 @@ it('rechaza datos inválidos', function (array $data, string $field, string $mes
 it('rechaza un nombre repetido', function () {
     Space::factory()->create(['name' => 'Sala A']);
 
-    $this->postJson('/api/Spaces', spacePayload())
+    $this->postJson('/api/gyms/central/spaces', spacePayload())
         ->assertStatus(400)
         ->assertExactJson(['message' => 'Ya existe un espacio con ese nombre']);
 });
@@ -71,13 +73,13 @@ it('rechaza un nombre repetido', function () {
 it('desactiva un espacio sin borrarlo', function () {
     $space = Space::factory()->create();
 
-    $this->deleteJson("/api/Spaces/{$space->id}")->assertNoContent();
+    $this->deleteJson("/api/gyms/central/spaces/{$space->id}")->assertNoContent();
 
-    $this->getJson("/api/Spaces/{$space->id}")->assertOk()->assertJson(['isActive' => false]);
+    $this->getJson("/api/gyms/central/spaces/{$space->id}")->assertOk()->assertJson(['isActive' => false]);
 });
 
 it('responde 404 si el espacio no existe', function (string $method) {
-    $this->json($method, '/api/Spaces/'.fake()->uuid())
+    $this->json($method, '/api/gyms/central/spaces/'.fake()->uuid())
         ->assertNotFound()
         ->assertExactJson(['message' => 'Recurso no encontrado']);
 })->with(['GET', 'DELETE']);

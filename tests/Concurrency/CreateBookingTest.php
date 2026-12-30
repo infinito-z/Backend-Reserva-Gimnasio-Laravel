@@ -1,14 +1,18 @@
 <?php
 
 use App\Models\Booking;
+use App\Models\Gym;
 use App\Models\Space;
 use Illuminate\Process\Pool;
 use Illuminate\Support\Facades\Process;
+
+beforeEach(fn () => useGym());
 
 // Los otros procesos solo ven datos confirmados, así que aquí no hay transacción que revertir.
 afterEach(function () {
     Booking::query()->delete();
     Space::query()->delete();
+    Gym::query()->delete();
 });
 
 it('acepta una sola reserva cuando varias llegan a la vez', function () {
@@ -23,7 +27,7 @@ it('acepta una sola reserva cuando varias llegan a la vez', function () {
                 $pool->env([
                     'APP_ENV' => 'testing',
                     'DB_DATABASE' => config('database.connections.mysql.database'),
-                ])->command([PHP_BINARY, __DIR__.'/create-booking.php', $space->id, $startAt]);
+                ])->command([PHP_BINARY, __DIR__.'/create-booking.php', $space->gym_id, $space->id, $startAt]);
             }
         });
 
