@@ -34,6 +34,8 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Panel del gimnasio en `/panel`: recepción y administración manejan reservas, personas y espacios sin usar la API.
 - Panel de la plataforma en `/plataforma`: crear, suspender y consultar gimnasios, e invitar a su personal.
 - Clases: tipos, horario semanal y sesiones, que se generan con 4 semanas de anticipación en la hora local del gimnasio (`classes:generate`, cada hora). Se puede cancelar una fecha o cambiar su instructor sin afectar a las demás.
+- Inscripciones con cupos y lista de espera: al liberarse un cupo pasa a la primera persona de la fila, también con peticiones simultáneas.
+- `GET /api/gyms/{gym}/schedule`: clases, inscripciones propias y espacios ocupados de un período, en una petición.
 
 ### Cambiado
 

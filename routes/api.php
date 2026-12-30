@@ -4,9 +4,11 @@ use App\Http\Controllers\Auth\EmailVerificationController;
 use App\Http\Controllers\Auth\PasswordController;
 use App\Http\Controllers\Auth\SessionController;
 use App\Http\Controllers\BookingController;
+use App\Http\Controllers\EnrollmentController;
 use App\Http\Controllers\GymController;
 use App\Http\Controllers\InvitationController;
 use App\Http\Controllers\MemberController;
+use App\Http\Controllers\ScheduleController;
 use App\Http\Controllers\SpaceController;
 use App\Http\Middleware\EnsureGymMember;
 use App\Http\Middleware\SetCurrentGym;
@@ -53,6 +55,14 @@ Route::prefix('gyms/{gym}')->where(['gym' => Gym::SLUG_PATTERN])->middleware(Set
             Route::get('/available', 'available');
             Route::get('/{space}', 'show')->whereUuid('space');
             Route::delete('/{space}', 'destroy')->whereUuid('space');
+        });
+
+        Route::get('/schedule', ScheduleController::class);
+
+        Route::controller(EnrollmentController::class)->group(function (): void {
+            Route::post('/sessions/{session}/enrollments', 'store')->whereUuid('session');
+            Route::get('/enrollments/mine', 'mine');
+            Route::delete('/enrollments/{enrollment}', 'destroy')->whereUuid('enrollment');
         });
 
         Route::controller(BookingController::class)->prefix('bookings')->group(function (): void {

@@ -31,6 +31,9 @@
       "name": "Reservas"
     },
     {
+      "name": "Clases"
+    },
+    {
       "name": "Estado"
     }
   ],
@@ -1297,6 +1300,237 @@
           }
         }
       }
+    },
+    "/api/gyms/{gym}/schedule": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Clases"
+        ],
+        "operationId": "getSchedule",
+        "summary": "Calendario de un período",
+        "description": "Clases, inscripciones propias, espacios activos y tramos en que cada espacio está ocupado por una reserva o una clase. Las fechas son días del gimnasio; el período abarca hasta 31.",
+        "parameters": [
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "description": "Primer día",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "description": "Último día, inclusive",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Calendario",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Schedule"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/gyms/{gym}/sessions/{session}/enrollments": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
+        {
+          "name": "session",
+          "in": "path",
+          "required": true,
+          "description": "ID de la clase en una fecha",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "post": {
+        "tags": [
+          "Clases"
+        ],
+        "operationId": "enroll",
+        "summary": "Inscribirse en una clase",
+        "description": "Si no quedan cupos, la persona pasa al final de la lista de espera.",
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "uuid",
+                    "description": "A quién inscribir; por defecto, quien lo pide. Inscribir a otra persona requiere recepción o administración."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Con cupo o en espera, según status",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Enrollment"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/gyms/{gym}/enrollments/mine": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Clases"
+        ],
+        "operationId": "listMyEnrollments",
+        "summary": "Inscripciones propias",
+        "description": "De la más reciente a la más antigua, sin las que canceló la persona.",
+        "responses": {
+          "200": {
+            "description": "Inscripciones, con su clase",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Enrollment"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
+    },
+    "/api/gyms/{gym}/enrollments/{enrollment}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        },
+        {
+          "name": "enrollment",
+          "in": "path",
+          "required": true,
+          "description": "ID de la inscripción",
+          "schema": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      ],
+      "delete": {
+        "tags": [
+          "Clases"
+        ],
+        "operationId": "cancelEnrollment",
+        "summary": "Cancelar una inscripción",
+        "description": "Si tenía cupo, pasa a la primera persona de la lista de espera.",
+        "responses": {
+          "204": {
+            "description": "Inscripción cancelada"
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -1691,6 +1925,174 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "ClassSession": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "description",
+          "difficulty",
+          "instructorName",
+          "spaceId",
+          "spaceName",
+          "startDateTime",
+          "endDateTime",
+          "capacity",
+          "confirmedCount",
+          "waitlistedCount",
+          "status"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "difficulty": {
+            "type": "string",
+            "enum": [
+              "BEGINNER",
+              "INTERMEDIATE",
+              "ADVANCED"
+            ]
+          },
+          "instructorName": {
+            "type": "string"
+          },
+          "spaceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "spaceName": {
+            "type": "string"
+          },
+          "startDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endDateTime": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "capacity": {
+            "type": "integer"
+          },
+          "confirmedCount": {
+            "type": "integer"
+          },
+          "waitlistedCount": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "SCHEDULED",
+              "CANCELLED"
+            ]
+          }
+        }
+      },
+      "Enrollment": {
+        "type": "object",
+        "required": [
+          "id",
+          "sessionId",
+          "userId",
+          "status",
+          "waitlistPosition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "CONFIRMED",
+              "WAITLISTED"
+            ]
+          },
+          "waitlistPosition": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "1 para quien recibe el próximo cupo; null si ya lo tiene"
+          },
+          "session": {
+            "$ref": "#/components/schemas/ClassSession",
+            "description": "No se incluye en el calendario"
+          }
+        }
+      },
+      "Schedule": {
+        "type": "object",
+        "required": [
+          "sessions",
+          "enrollments",
+          "spaces",
+          "occupied"
+        ],
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClassSession"
+            }
+          },
+          "enrollments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Enrollment"
+            }
+          },
+          "spaces": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Space"
+            }
+          },
+          "occupied": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "spaceId",
+                "startDateTime",
+                "endDateTime"
+              ],
+              "properties": {
+                "spaceId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "startDateTime": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "endDateTime": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              }
+            }
           }
         }
       }

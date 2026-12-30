@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\EnrollInClass;
 use App\Enums\GymRole;
 use App\Models\Booking;
+use App\Models\ClassSession;
 use App\Models\Concerns\BelongsToGym;
 use App\Models\Gym;
 use App\Models\Space;
@@ -45,19 +47,24 @@ function boxBooking(string $spaceId): array
 }
 
 it('no encuentra datos de otro gimnasio', function (string $method, string $path) {
-    $path = strtr($path, ['{space}' => $this->space->id, '{booking}' => $this->booking->id, '{member}' => joinGym()->id]);
+    $session = ClassSession::factory()->create();
+    $enrollment = app(EnrollInClass::class)->handle($session, MEMBER_ID);
+    $path = strtr($path, ['{session}' => $session->id, '{enrollment}' => $enrollment->id, '{space}' => $this->space->id, '{booking}' => $this->booking->id, '{member}' => joinGym()->id]);
 
     $this->json($method, "/api/gyms/norte/{$path}", $method === 'PUT' ? ['role' => 'instructor'] : [])
         ->assertNotFound()
         ->assertExactJson(['message' => 'Recurso no encontrado']);
 
     expect($this->space->refresh()->is_active)->toBeTrue()
-        ->and($this->booking->refresh()->status->value)->toBe('CONFIRMED');
+        ->and($this->booking->refresh()->status->value)->toBe('CONFIRMED')
+        ->and($enrollment->refresh()->status->value)->toBe('CONFIRMED');
 })->with([
     ['GET', 'spaces/{space}'],
     ['DELETE', 'spaces/{space}'],
     ['GET', 'bookings/{booking}'],
     ['DELETE', 'bookings/{booking}'],
+    ['POST', 'sessions/{session}/enrollments'],
+    ['DELETE', 'enrollments/{enrollment}'],
     ['PUT', 'members/{member}/role'],
     ['PUT', 'members/{member}/suspension'],
     ['DELETE', 'members/{member}/suspension'],
@@ -72,6 +79,30 @@ it('no lista datos de otro gimnasio', function (string $path) {
     'bookings/mine',
     'bookings/user/'.MEMBER_ID,
 ]);
+
+it('no muestra clases ni inscripciones de otro gimnasio', function () {
+    app(EnrollInClass::class)->handle(ClassSession::factory()->create(), MEMBER_ID);
+
+    foreach (['central' => 1, 'norte' => 0] as $gym => $count) {
+        $this->getJson("/api/gyms/{$gym}/enrollments/mine")->assertOk()->assertJsonCount($count);
+        $response = $this->getJson("/api/gyms/{$gym}/schedule?from=2027-03-01&to=2027-03-07")->assertOk();
+
+        expect($response->json('sessions'))->toHaveCount($count)
+            ->and($response->json('enrollments'))->toHaveCount($count)
+            // La reserva y la clase, cada una en su espacio.
+            ->and($response->json('spaces'))->toHaveCount($count * 2)
+            ->and($response->json('occupied'))->toHaveCount($count * 2);
+    }
+});
+
+it('no inscribe a una persona que solo es de otro gimnasio', function () {
+    $outsider = joinGym();
+    app(CurrentGym::class)->set($this->norte);
+    $session = ClassSession::factory()->create();
+
+    $this->postJson("/api/gyms/norte/sessions/{$session->id}/enrollments", ['userId' => $outsider->user_id])->assertStatus(400);
+    $this->assertDatabaseCount('enrollments', 0);
+});
 
 it('no muestra a las personas de otro gimnasio', function () {
     $email = joinGym()->user->email;

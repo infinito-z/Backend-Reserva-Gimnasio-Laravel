@@ -1,7 +1,9 @@
 <?php
 
+use App\Actions\EnrollInClass;
 use App\Enums\GymRole;
 use App\Models\Booking;
+use App\Models\ClassSession;
 use App\Models\GymMember;
 use App\Models\Space;
 use App\Models\User;
@@ -27,6 +29,11 @@ function bookingFor(?string $userId): array
     ];
 }
 
+function enrollmentOf(GymMember $member): string
+{
+    return app(EnrollInClass::class)->handle(ClassSession::factory()->create(), $member->user_id)->id;
+}
+
 /*
  * La tabla de permisos del plan. Cada acción recibe a quien la pide y devuelve
  * [método, ruta, datos]; al lado, los roles que pueden hacerla.
@@ -48,6 +55,12 @@ $actions = [
     'listar reservas de otro' => [$frontDesk, fn () => ['GET', 'bookings/user/'.joinGym()->user_id]],
     'ver una reserva de otro' => [$frontDesk, fn () => ['GET', 'bookings/'.Booking::factory()->create()->id]],
     'cancelar una reserva de otro' => [$frontDesk, fn () => ['DELETE', 'bookings/'.Booking::factory()->create()->id]],
+    'ver el calendario' => [$everyone, fn () => ['GET', 'schedule?from=2027-03-01&to=2027-03-07']],
+    'inscribirse a una clase' => [$everyone, fn () => ['POST', 'sessions/'.ClassSession::factory()->create()->id.'/enrollments']],
+    'listar sus inscripciones' => [$everyone, fn () => ['GET', 'enrollments/mine']],
+    'cancelar su inscripción' => [$everyone, fn (GymMember $me) => ['DELETE', 'enrollments/'.enrollmentOf($me)]],
+    'inscribir a otro' => [$frontDesk, fn () => ['POST', 'sessions/'.ClassSession::factory()->create()->id.'/enrollments', ['userId' => joinGym()->user_id]]],
+    'cancelar la inscripción de otro' => [$frontDesk, fn () => ['DELETE', 'enrollments/'.enrollmentOf(joinGym())]],
     'listar personas' => [$frontDesk, fn () => ['GET', 'members']],
     'suspender a un socio' => [$frontDesk, fn () => ['PUT', 'members/'.joinGym()->id.'/suspension']],
     'reactivar a un socio' => [$frontDesk, fn () => ['DELETE', 'members/'.GymMember::factory()->suspended()->create()->id.'/suspension']],
@@ -93,7 +106,7 @@ function memberRoutes(): array
 }
 
 it('exige sesión en todo lo que no es público', function () {
-    expect(memberRoutes())->toHaveCount(15);
+    expect(memberRoutes())->toHaveCount(19);
 
     foreach ([...memberRoutes(), ['POST', '/api/gyms/central/join'], ['GET', '/api/auth/me'], ['POST', '/api/auth/logout'], ['POST', '/api/invitations/x/accept']] as [$method, $path]) {
         $this->json($method, $path)->assertUnauthorized()->assertExactJson(['message' => 'Inicia sesión para continuar']);
