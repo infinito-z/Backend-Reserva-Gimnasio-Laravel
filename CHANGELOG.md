@@ -33,6 +33,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Registro de quién crea, cambia o cancela reservas, espacios, personas, invitaciones y gimnasios, con el valor anterior y el nuevo.
 - Panel del gimnasio en `/panel`: recepción y administración manejan reservas, personas y espacios sin usar la API.
 - Panel de la plataforma en `/plataforma`: crear, suspender y consultar gimnasios, e invitar a su personal.
+- Clases: tipos, horario semanal y sesiones, que se generan con 4 semanas de anticipación en la hora local del gimnasio (`classes:generate`, cada hora). Se puede cancelar una fecha o cambiar su instructor sin afectar a las demás.
 
 ### Cambiado
 
@@ -43,3 +44,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - `userId` es opcional al reservar: por defecto, la reserva es de quien la pide. Solo recepción y administración reservan por otra persona.
 - `email-validator` y `commonmark` actualizados por vulnerabilidades conocidas.
 - Se requiere la extensión `intl` de PHP.
+- Un espacio con clases no se puede reservar a esas horas, ni desactivar, ni quedar con menos capacidad que sus cupos.

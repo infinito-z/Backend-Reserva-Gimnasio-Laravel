@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Filament\Gym\Resources\Spaces;
 
+use App\Actions\DeactivateSpace;
 use App\Actions\UpdateSpace;
 use App\Enums\SpaceType;
 use App\Filament\RunsBusinessActions;
@@ -83,8 +84,8 @@ class SpaceResource extends Resource
                         return "No admitirá reservas nuevas. Reservas próximas que se conservan: {$upcoming}.";
                     })
                     ->successNotificationTitle('Espacio desactivado')
-                    ->action(function (Action $action, Space $record): void {
-                        $record->deactivate();
+                    ->action(function (Action $action, Space $record, DeactivateSpace $deactivateSpace): void {
+                        self::attempt(fn () => $deactivateSpace->handle($record));
                         $action->success();
                     }),
                 Action::make('reactivate')

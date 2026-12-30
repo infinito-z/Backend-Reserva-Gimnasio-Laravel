@@ -14,6 +14,8 @@ use Illuminate\Support\Facades\DB;
 
 class CreateBooking
 {
+    public function __construct(private readonly FindOccupiedPeriods $findOccupiedPeriods) {}
+
     public function handle(
         string $spaceId,
         string $userId,
@@ -26,11 +28,11 @@ class CreateBooking
         }
 
         return DB::transaction(function () use ($spaceId, $userId, $startsAt, $endsAt, $notes): Booking {
-            // El bloqueo pone en fila las reservas de un mismo espacio. Debe ser la primera consulta de la transacción:
+            // El bloqueo pone en fila las reservas y horarios de clase de un mismo espacio. Debe ser la primera consulta de la transacción:
             // así la búsqueda de cruces ya ve lo que confirmó la petición anterior.
             $space = Space::active()->lockForUpdate()->find($spaceId);
 
-            if ($space === null || $space->bookings()->occupying($startsAt, $endsAt)->exists()) {
+            if ($space === null || $this->findOccupiedPeriods->handle($startsAt, $endsAt, $space->id)->isNotEmpty()) {
                 throw new BusinessRuleException('El espacio no está disponible en el período solicitado');
             }
 

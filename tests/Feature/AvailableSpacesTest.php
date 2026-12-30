@@ -62,7 +62,7 @@ it('no hace más consultas cuando hay más espacios', function () {
     $this->getJson(availableUrl())->assertOk()->assertJsonCount(5);
 
     // El gimnasio, la persona en él y los espacios.
-    expect(DB::getQueryLog())->toHaveCount(3);
+    expect(DB::getQueryLog())->toHaveCount(6);
 });
 
 it('rechaza períodos imposibles', function (string $start, string $end, string $message) {

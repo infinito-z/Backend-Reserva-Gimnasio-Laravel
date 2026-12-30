@@ -24,7 +24,11 @@ trait RecordsActivity
 
     public static function bootRecordsActivity(): void
     {
-        static::created(fn (self $model) => $model->recordActivity('created'));
+        static::created(function (self $model): void {
+            if ($model->recordsCreation()) {
+                $model->recordActivity('created');
+            }
+        });
 
         static::updated(function (self $model): void {
             $changes = Arr::map(
@@ -36,6 +40,11 @@ trait RecordsActivity
                 $model->recordActivity('updated', $changes);
             }
         });
+    }
+
+    protected function recordsCreation(): bool
+    {
+        return true;
     }
 
     /** @param array<string, array{old: mixed, new: mixed}>|null $changes */

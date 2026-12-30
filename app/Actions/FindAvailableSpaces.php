@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Collection;
 
 class FindAvailableSpaces
 {
+    public function __construct(private readonly FindOccupiedPeriods $findOccupiedPeriods) {}
+
     /** @return Collection<int, Space> */
     public function handle(CarbonImmutable $startsAt, CarbonImmutable $endsAt, ?SpaceType $type = null): Collection
     {
@@ -25,7 +27,7 @@ class FindAvailableSpaces
 
         return Space::active()
             ->when($type, fn ($query) => $query->where('type', $type))
-            ->whereDoesntHave('bookings', fn ($query) => $query->occupying($startsAt, $endsAt))
+            ->whereNotIn('id', $this->findOccupiedPeriods->handle($startsAt, $endsAt)->pluck('spaceId')->unique())
             ->orderBy('name')
             ->get();
     }

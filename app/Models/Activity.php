@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use App\Enums\Difficulty;
+use App\Enums\EnrollmentStatus;
 use App\Enums\GymRole;
 use App\Enums\SpaceType;
 use App\Models\Concerns\BelongsToGym;
@@ -43,6 +45,10 @@ class Activity extends Model
             isset($changes['is_active']) => $changes['is_active']['new'] ? 'Reactivó' : 'Desactivó',
             isset($changes['suspended_at']) => $changes['suspended_at']['new'] === null ? 'Reactivó' : 'Suspendió',
             isset($changes['accepted_at']) => 'Aceptó',
+            isset($changes['instructor_id']) => 'Cambió el instructor',
+            ($changes['status']['old'] ?? null) === EnrollmentStatus::Waitlisted->value => 'Dio un cupo',
+            // Reutiliza la inscripción que había cancelado.
+            $this->subject_type === 'Enrollment' => 'Volvió a inscribir',
             default => 'Cambió',
         };
     }
@@ -53,11 +59,13 @@ class Activity extends Model
         $labels = [
             'name' => 'nombre', 'description' => 'descripción', 'capacity' => 'capacidad',
             'type' => 'tipo', 'role' => 'rol', 'timezone' => 'zona horaria',
+            'duration_minutes' => 'duración en minutos', 'difficulty' => 'dificultad',
         ];
 
         $format = fn (string $key, mixed $value): string => match ($key) {
             'role' => GymRole::from($value)->getLabel(),
             'type' => SpaceType::from((int) $value)->getLabel(),
+            'difficulty' => Difficulty::from($value)->getLabel(),
             default => (string) $value,
         };
 

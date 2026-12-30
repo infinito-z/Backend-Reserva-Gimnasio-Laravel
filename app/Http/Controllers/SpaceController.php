@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\CreateSpace;
+use App\Actions\DeactivateSpace;
 use App\Actions\FindAvailableSpaces;
 use App\Enums\SpaceType;
 use App\Http\Requests\AvailableSpacesRequest;
@@ -52,10 +53,10 @@ class SpaceController extends Controller
     }
 
     /** No borra el espacio: lo desactiva para conservar sus reservas. */
-    public function destroy(Space $space): Response
+    public function destroy(Space $space, DeactivateSpace $deactivateSpace): Response
     {
         Gate::authorize('delete', $space);
-        $space->deactivate();
+        $deactivateSpace->handle($space);
 
         return response()->noContent();
     }

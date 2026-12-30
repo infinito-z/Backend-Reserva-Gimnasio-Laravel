@@ -36,6 +36,18 @@ class Space extends Model
         return $this->hasMany(Booking::class);
     }
 
+    /** @return HasMany<ClassSchedule, $this> */
+    public function classSchedules(): HasMany
+    {
+        return $this->hasMany(ClassSchedule::class);
+    }
+
+    /** @return HasMany<ClassSession, $this> */
+    public function classSessions(): HasMany
+    {
+        return $this->hasMany(ClassSession::class);
+    }
+
     public function activityLabel(): string
     {
         return $this->name;

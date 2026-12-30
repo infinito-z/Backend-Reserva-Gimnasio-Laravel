@@ -18,7 +18,8 @@ use Illuminate\Database\Eloquent\Builder;
 class ActivityResource extends Resource
 {
     private const SUBJECTS = [
-        'Booking' => 'Reserva', 'Space' => 'Espacio', 'GymMember' => 'Persona', 'Invitation' => 'Invitación', 'Gym' => 'Gimnasio',
+        'Booking' => 'Reserva', 'Enrollment' => 'Inscripción', 'ClassSession' => 'Clase', 'ClassSchedule' => 'Horario semanal',
+        'ClassType' => 'Tipo de clase', 'Space' => 'Espacio', 'GymMember' => 'Persona', 'Invitation' => 'Invitación', 'Gym' => 'Gimnasio',
     ];
 
     protected static ?string $model = Activity::class;
