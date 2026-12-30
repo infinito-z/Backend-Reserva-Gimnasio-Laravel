@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\BookingStatus;
+use App\Enums\GymRole;
+use App\Enums\SpaceType;
 use App\Models\Concerns\BelongsToGym;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
@@ -13,10 +16,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 /**
  * Quién hizo qué y cuándo. Solo se agregan registros: no se editan ni se borran.
  *
- * @property array<string, array{old: mixed, new: mixed}>|null $changes
+ * @property array<string, array{old: mixed, new: mixed}>|null $changed_values
  * @property-read User|null $user
  */
-#[Fillable(['gym_id', 'user_id', 'event', 'subject_type', 'subject_id', 'subject_label', 'changes'])]
+#[Fillable(['gym_id', 'user_id', 'event', 'subject_type', 'subject_id', 'subject_label', 'changed_values'])]
 class Activity extends Model
 {
     use BelongsToGym, HasUuids;
@@ -29,11 +32,46 @@ class Activity extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** Qué se hizo, en una palabra. */
+    public function summary(): string
+    {
+        $changes = $this->changed_values ?? [];
+
+        return match (true) {
+            $this->event === 'created' => 'Creó',
+            ($changes['status']['new'] ?? null) === BookingStatus::Cancelled->value => 'Canceló',
+            isset($changes['is_active']) => $changes['is_active']['new'] ? 'Reactivó' : 'Desactivó',
+            isset($changes['suspended_at']) => $changes['suspended_at']['new'] === null ? 'Reactivó' : 'Suspendió',
+            isset($changes['accepted_at']) => 'Aceptó',
+            default => 'Cambió',
+        };
+    }
+
+    /** Valores anteriores y nuevos, para los cambios que la acción no explica por sí sola. */
+    public function detail(): ?string
+    {
+        $labels = [
+            'name' => 'nombre', 'description' => 'descripción', 'capacity' => 'capacidad',
+            'type' => 'tipo', 'role' => 'rol', 'timezone' => 'zona horaria',
+        ];
+
+        $format = fn (string $key, mixed $value): string => match ($key) {
+            'role' => GymRole::from($value)->getLabel(),
+            'type' => SpaceType::from((int) $value)->getLabel(),
+            default => (string) $value,
+        };
+
+        return collect($this->changed_values)
+            ->only(array_keys($labels))
+            ->map(fn (array $change, string $key): string => "{$labels[$key]}: {$format($key, $change['old'])} → {$format($key, $change['new'])}")
+            ->implode(', ') ?: null;
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {
         return [
-            'changes' => 'array',
+            'changed_values' => 'array',
             'created_at' => 'immutable_datetime',
         ];
     }

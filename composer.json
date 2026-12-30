@@ -10,6 +10,7 @@
     ],
     "require": {
         "php": "^8.3",
+        "filament/filament": "^5.0",
         "laravel/framework": "^13.17",
         "laravel/sanctum": "^4.0",
         "laravel/tinker": "^3.0"
@@ -41,7 +42,7 @@
     "scripts": {
         "serve": [
             "Composer\\Config::disableProcessTimeout",
-            "@php -d zend_extension=opcache -d opcache.enable=1 -S localhost:8000 -t public public/index.php"
+            "@php -d zend_extension=opcache -d opcache.enable=1 -S localhost:8000 -t public server.php"
         ],
         "setup": [
             "composer install",
@@ -56,7 +57,8 @@
         ],
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "@php artisan filament:upgrade"
         ],
         "post-root-package-install": [
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""

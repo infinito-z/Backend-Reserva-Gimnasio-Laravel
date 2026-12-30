@@ -14,7 +14,7 @@ API REST para gestionar los espacios y las reservas de varios gimnasios, cada un
 
 ## Requisitos
 
-- PHP 8.3 o superior con `pdo_mysql`
+- PHP 8.3 o superior con `pdo_mysql` e `intl`. En Windows, `intl` viene desactivada: quita el `;` de `;extension=intl` en `php.ini`
 - Composer
 - Docker, para MySQL 8.4
 
@@ -52,6 +52,7 @@ Si el frontend no corre en `http://localhost:5173`, agrega su origen a `CORS_ALL
 | `instructor@central.test` | Instructor en Central y socio en Norte |
 | `socio@central.test`, `socia@central.test` | Socios de Gimnasio Central |
 | `admin@norte.test` | Administrador de Gimnasio Norte |
+| `plataforma@demo.test` | Administra la plataforma |
 
 En desarrollo, los correos se escriben en `storage/logs/laravel.log`.
 
@@ -122,10 +123,26 @@ Las peticiones llevan `Authorization: Bearer <token>`. Sin sesión solo se acced
 | Reservar, ver y cancelar por otro | No | No | Sí | Sí |
 | Listar personas y suspender socios | No | No | Sí | Sí |
 | Suspender personal | No | No | No | Sí |
-| Crear y desactivar espacios | No | No | No | Sí |
+| Crear, editar y desactivar espacios | No | No | No | Sí |
 | Invitar personal y cambiar roles | No | No | No | Sí |
+| Ver el registro de actividad | No | No | No | Sí |
 
 Quien no pertenece al gimnasio recibe `404`; quien pertenece y no tiene permiso, `403`. `PermissionsTest` prueba cada celda.
+
+## Paneles
+
+| Dirección | Para quién | Qué permite |
+|---|---|---|
+| `/panel` | Recepción y administración de un gimnasio | Reservas, personas y espacios de su gimnasio; administración ve además el registro de actividad |
+| `/plataforma` | Quien administra la plataforma | Crear, suspender y consultar gimnasios, e invitar a su personal |
+
+Están hechos con Filament y usan las mismas acciones y policies que la API. Tienen su propia sesión, con cookie, distinta de los tokens del frontend.
+
+- `SetPanelGym` define `CurrentGym` en cada petición, así que valen los mismos filtros por gimnasio.
+- Una acción nueva necesita su permiso en la policy del modelo: sin él, el panel falla en vez de permitirla.
+- El registro de actividad se guarda con los eventos de los modelos que usan `RecordsActivity`. Un cambio masivo con el query builder no queda registrado.
+
+En producción, define `SESSION_SECURE_COOKIE=true`.
 
 ## Convenciones de la API
 

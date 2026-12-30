@@ -17,7 +17,7 @@ return new class extends Migration
             $table->string('subject_type', 40);
             $table->uuid('subject_id');
             $table->string('subject_label');
-            $table->json('changes')->nullable();
+            $table->json('changed_values')->nullable();
             $table->dateTime('created_at');
 
             $table->index(['gym_id', 'created_at']);

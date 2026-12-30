@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
  * Cliente de la plataforma. Sus datos nunca se mezclan con los de otro gimnasio.
@@ -29,6 +30,16 @@ class Gym extends Model
         'timezone' => 'America/Lima',
         'is_active' => true,
     ];
+
+    /**
+     * No depende del gimnasio actual: sirve para consultarlo desde la plataforma.
+     *
+     * @return HasMany<GymMember, $this>
+     */
+    public function members(): HasMany
+    {
+        return $this->hasMany(GymMember::class)->withoutGlobalScope('gym');
+    }
 
     public function activityLabel(): string
     {

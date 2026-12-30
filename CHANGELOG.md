@@ -31,6 +31,7 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Cuentas de ejemplo para desarrollo, una por rol.
 - `composer serve`: levanta la API local con opcache, unas 20 veces más rápida.
 - Registro de quién crea, cambia o cancela reservas, espacios, personas, invitaciones y gimnasios, con el valor anterior y el nuevo.
+- Panel del gimnasio en `/panel`: recepción y administración manejan reservas, personas y espacios sin usar la API.
 
 ### Cambiado
 

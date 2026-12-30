@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Notification;
 /** @return array<string, mixed> */
 function lastActivity(string $subject): array
 {
-    return Activity::where('subject_type', $subject)->get()->last()->only(['user_id', 'event', 'subject_label', 'changes']);
+    return Activity::where('subject_type', $subject)->get()->last()->only(['user_id', 'event', 'subject_label', 'changed_values']);
 }
 
 it('registra quién reserva y quién cancela, aunque sea por otra persona', function () {
@@ -26,12 +26,12 @@ it('registra quién reserva y quién cancela, aunque sea por otra persona', func
         'startDateTime' => $startsAt->toIso8601String(), 'endDateTime' => $startsAt->copy()->addHour()->toIso8601String(),
     ])->assertCreated()->json('id');
 
-    expect(lastActivity('Booking'))->toBe(['user_id' => $reception->user_id, 'event' => 'created', 'subject_label' => $label, 'changes' => null]);
+    expect(lastActivity('Booking'))->toBe(['user_id' => $reception->user_id, 'event' => 'created', 'subject_label' => $label, 'changed_values' => null]);
 
     $this->deleteJson("/api/gyms/central/bookings/{$id}")->assertNoContent();
 
     expect(lastActivity('Booking'))->toMatchArray([
-        'user_id' => $reception->user_id, 'event' => 'updated', 'changes' => ['status' => ['old' => 'CONFIRMED', 'new' => 'CANCELLED']],
+        'user_id' => $reception->user_id, 'event' => 'updated', 'changed_values' => ['status' => ['old' => 'CONFIRMED', 'new' => 'CANCELLED']],
     ]);
 });
 
@@ -44,7 +44,7 @@ it('registra los cambios de rol con el valor anterior y el nuevo', function () {
 
     expect(lastActivity('GymMember'))->toEqual([
         'user_id' => $admin->user_id, 'event' => 'updated', 'subject_label' => $member->user->name,
-        'changes' => ['role' => ['old' => 'member', 'new' => 'instructor']],
+        'changed_values' => ['role' => ['old' => 'member', 'new' => 'instructor']],
     ]);
 });
 

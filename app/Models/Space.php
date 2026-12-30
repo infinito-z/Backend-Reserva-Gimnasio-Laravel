@@ -53,6 +53,12 @@ class Space extends Model
         $this->save();
     }
 
+    public function reactivate(): void
+    {
+        $this->is_active = true;
+        $this->save();
+    }
+
     /** @return array<string, string> */
     protected function casts(): array
     {

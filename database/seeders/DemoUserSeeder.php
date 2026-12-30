@@ -29,6 +29,12 @@ class DemoUserSeeder extends Seeder
             return;
         }
 
+        if (User::where('email', 'plataforma@demo.test')->doesntExist()) {
+            User::factory()->create(['name' => 'Paula Plataforma', 'email' => 'plataforma@demo.test'])
+                ->forceFill(['is_platform_admin' => true])
+                ->save();
+        }
+
         foreach (self::USERS as [$name, $email, $roles]) {
             $user = User::where('email', $email)->first()
                 ?? User::factory()->create(compact('name', 'email'));

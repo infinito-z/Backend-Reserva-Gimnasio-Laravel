@@ -5,6 +5,7 @@ use App\Models\Gym;
 use App\Models\GymMember;
 use App\Models\User;
 use App\Support\CurrentGym;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
@@ -37,6 +38,18 @@ function actingInGym(GymRole $role = GymRole::Member, ?string $userId = null): G
 {
     $member = joinGym($role, $userId);
     Sanctum::actingAs($member->user);
+
+    return $member;
+}
+
+/** Deja listo el panel del gimnasio actual, con la sesión de alguien con el rol indicado. */
+function actingInPanel(GymRole $role): GymMember
+{
+    $member = joinGym($role);
+    test()->actingAs($member->user, 'web');
+    Filament::setCurrentPanel('gym');
+    Filament::setTenant(app(CurrentGym::class)->get(), isQuiet: true);
+    app(CurrentGym::class)->setMember($member);
 
     return $member;
 }

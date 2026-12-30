@@ -48,7 +48,7 @@ trait RecordsActivity
             'subject_type' => class_basename($this),
             'subject_id' => $this->getKey(),
             'subject_label' => Str::limit($this->activityLabel(), 250),
-            'changes' => $changes,
+            'changed_values' => $changes,
         ]);
     }
 }

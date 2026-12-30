@@ -13,6 +13,18 @@ class BookingPolicy
 {
     public function __construct(private readonly CurrentGym $currentGym) {}
 
+    /** Las de cualquier persona del gimnasio. */
+    public function viewAny(User $user): bool
+    {
+        return $this->currentGym->role()->isFrontDesk();
+    }
+
+    /** A nombre de cualquier persona del gimnasio. */
+    public function create(User $user): bool
+    {
+        return $this->currentGym->role()->isFrontDesk();
+    }
+
     public function view(User $user, Booking $booking): bool
     {
         return $this->manageFor($user, $booking->user_id);
