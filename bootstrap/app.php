@@ -26,6 +26,8 @@ return Application::configure(basePath: dirname(__DIR__))
         },
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Es una API: no hay página de inicio de sesión a la cual redirigir.
+        $middleware->redirectGuestsTo(fn (): ?string => null);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: SetCurrentGym::class);
         $middleware->prependToPriorityList(before: SubstituteBindings::class, prepend: EnsureGymMember::class);
     })

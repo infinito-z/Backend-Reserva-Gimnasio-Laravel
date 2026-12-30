@@ -126,6 +126,12 @@ it('cierra solo la sesión actual', function () {
     withSession($other)->getJson('/api/auth/me')->assertOk();
 });
 
+it('responde 401 aunque no se pida JSON', function () {
+    $this->get('/api/auth/me')
+        ->assertUnauthorized()
+        ->assertExactJson(['message' => 'Inicia sesión para continuar']);
+});
+
 it('la sesión vence a los 7 días', function () {
     $token = User::factory()->create()->createToken('web')->plainTextToken;
 
