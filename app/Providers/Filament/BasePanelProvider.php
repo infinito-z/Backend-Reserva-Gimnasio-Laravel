@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Providers\Filament;
 
+use App\Filament\InitialsAvatarProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -28,6 +29,7 @@ abstract class BasePanelProvider extends PanelProvider
             // Una acción sin permiso definido en su policy falla, en vez de quedar abierta.
             ->strictAuthorization()
             ->colors(['primary' => Color::Blue])
+            ->defaultAvatarProvider(InitialsAvatarProvider::class)
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,

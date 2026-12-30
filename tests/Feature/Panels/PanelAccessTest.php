@@ -90,6 +90,16 @@ it('cada panel muestra solo datos de su gimnasio', function () {
         ->assertOk()->assertSee('Sala del Centro')->assertDontSee('Sala del Norte');
 });
 
+it('las páginas del panel no cargan nada de otros sitios', function () {
+    useGym();
+
+    $html = (string) $this->actingAs(joinGym(GymRole::Admin)->user, 'web')->get('/panel/g/central/bookings')->assertOk()->getContent();
+
+    preg_match_all('/(?:src|href)="https?:\/\/([^\/":]+)/', $html, $hosts);
+    expect(array_unique($hosts[1]))->toBe(['localhost'])
+        ->and($html)->toContain('data:image/svg+xml;base64,');
+});
+
 it('la plataforma es solo para quien la administra', function () {
     useGym();
     $this->actingAs(joinGym(GymRole::Admin)->user, 'web')->get('/plataforma/gimnasios')->assertForbidden();
