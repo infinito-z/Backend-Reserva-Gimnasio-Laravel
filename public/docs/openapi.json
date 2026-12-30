@@ -13,6 +13,9 @@
   "security": [],
   "tags": [
     {
+      "name": "Gimnasios"
+    },
+    {
       "name": "Espacios"
     },
     {
@@ -367,6 +370,35 @@
           }
         }
       }
+    },
+    "/api/gyms/{gym}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/Gym"
+        }
+      ],
+      "get": {
+        "tags": [
+          "Gimnasios"
+        ],
+        "operationId": "getGym",
+        "summary": "Datos públicos de un gimnasio",
+        "responses": {
+          "200": {
+            "description": "Gimnasio activo",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Gym"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -589,6 +621,27 @@
             }
           }
         }
+      },
+      "Gym": {
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "timezone"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string",
+            "description": "Zona horaria IANA",
+            "example": "America/Lima"
+          }
+        }
       }
     },
     "responses": {
@@ -638,6 +691,19 @@
             }
           }
         }
+      }
+    },
+    "parameters": {
+      "Gym": {
+        "name": "gym",
+        "in": "path",
+        "required": true,
+        "description": "Identificador del gimnasio",
+        "schema": {
+          "type": "string",
+          "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+        },
+        "example": "gimnasio-central"
       }
     }
   }

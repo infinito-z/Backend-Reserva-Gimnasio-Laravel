@@ -19,3 +19,4 @@ Cambios relevantes del proyecto. Sigue el formato de [Keep a Changelog](https://
 - Cancelación de reservas, que libera el horario.
 - Pruebas de contrato contra 36 respuestas grabadas de la API .NET.
 - Documentación OpenAPI con interfaz interactiva en `/docs/index.html`.
+- Gimnasios: cada uno se identifica en la URL y tiene su zona horaria. `GET /api/gyms/{gym}` devuelve sus datos públicos.
